@@ -1,9 +1,11 @@
-const year = document.querySelector("#year");
+// Core site behaviour (works without the Motion library).
 
+const year = document.querySelector("#year");
 if (year) {
   year.textContent = new Date().getFullYear();
 }
 
+/* ---------- Scroll-driven drone ---------- */
 const scrollDrone = document.querySelector("[data-scroll-drone]");
 const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
 const droneWaypoints = [
@@ -16,20 +18,12 @@ const droneWaypoints = [
 ];
 let droneTicking = false;
 
-function lerp(start, end, amount) {
-  return start + (end - start) * amount;
-}
-
-function smoothstep(amount) {
-  return amount * amount * (3 - 2 * amount);
-}
+const lerp = (start, end, amount) => start + (end - start) * amount;
+const smoothstep = (amount) => amount * amount * (3 - 2 * amount);
 
 function updateDroneFlight() {
   droneTicking = false;
-
-  if (!scrollDrone || motionQuery.matches) {
-    return;
-  }
+  if (!scrollDrone || motionQuery.matches) return;
 
   const root = document.documentElement;
   const scrollRange = root.scrollHeight - window.innerHeight;
@@ -44,7 +38,7 @@ function updateDroneFlight() {
   const x = lerp(current.x, next.x, localProgress);
   const y = lerp(current.y, next.y, localProgress) + drift;
   const tilt = lerp(current.tilt, next.tilt, localProgress);
-  const scale = window.innerWidth < 680 ? 0.72 : 1;
+  const scale = window.innerWidth < 680 ? 0.68 : 1;
 
   root.style.setProperty("--drone-x", `${Math.round(x * 100)}vw`);
   root.style.setProperty("--drone-y", `${Math.round(y * 100)}vh`);
@@ -54,10 +48,7 @@ function updateDroneFlight() {
 }
 
 function requestDroneFlightUpdate() {
-  if (droneTicking) {
-    return;
-  }
-
+  if (droneTicking) return;
   droneTicking = true;
   window.requestAnimationFrame(updateDroneFlight);
 }
@@ -69,14 +60,36 @@ if (scrollDrone) {
   motionQuery.addEventListener("change", updateDroneFlight);
 }
 
-const copyButton = document.querySelector("[data-copy-email]");
+/* ---------- Mobile menu ---------- */
+const menuToggle = document.querySelector(".menu-toggle");
+const nav = document.querySelector("#site-nav");
+const header = document.querySelector(".site-header");
 
+function setMenu(open) {
+  if (!menuToggle || !nav) return;
+  menuToggle.setAttribute("aria-expanded", String(open));
+  nav.classList.toggle("is-open", open);
+  header.classList.toggle("menu-open", open);
+}
+
+if (menuToggle && nav) {
+  menuToggle.addEventListener("click", () => {
+    setMenu(menuToggle.getAttribute("aria-expanded") !== "true");
+  });
+  nav.addEventListener("click", (event) => {
+    if (event.target.closest("a")) setMenu(false);
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") setMenu(false);
+  });
+}
+
+/* ---------- Copy email ---------- */
+const copyButton = document.querySelector("[data-copy-email]");
 if (copyButton) {
   const originalText = copyButton.textContent.trim();
-
   copyButton.addEventListener("click", async () => {
     const email = copyButton.dataset.copyEmail;
-
     try {
       await navigator.clipboard.writeText(email);
       copyButton.textContent = "Copied";
@@ -89,8 +102,38 @@ if (copyButton) {
   });
 }
 
-const videoFrames = document.querySelectorAll("[data-video-src], [data-youtube]");
+/* ---------- Filters (publications, patents) ---------- */
+document.querySelectorAll(".filters[data-filter-target]").forEach((group) => {
+  const target = document.querySelector(group.dataset.filterTarget);
+  if (!target) return;
+  const items = target.querySelectorAll("[data-tags]");
+  const chips = group.querySelectorAll(".chip");
 
+  chips.forEach((chip) => {
+    chip.addEventListener("click", () => {
+      const filter = chip.dataset.filter;
+      chips.forEach((other) => {
+        const on = other === chip;
+        other.classList.toggle("is-on", on);
+        other.setAttribute("aria-pressed", String(on));
+      });
+      items.forEach((item) => {
+        const tags = item.dataset.tags.split(" ");
+        item.classList.toggle("is-filtered-out", filter !== "all" && !tags.includes(filter));
+      });
+      // Hide a whole patent group when none of its rows match.
+      target.querySelectorAll(".patent-group").forEach((patentGroup) => {
+        const visible = patentGroup.querySelectorAll("[data-tags]:not(.is-filtered-out)").length;
+        patentGroup.classList.toggle("is-empty", visible === 0);
+      });
+    });
+  });
+});
+
+/* ---------- Videos ----------
+   A card shows only when its video exists. To add one, put the MP4 in
+   assets/videos/ with the name used in data-video-src, or paste a YouTube
+   embed URL (https://www.youtube.com/embed/ID) into data-youtube. */
 function mountYoutube(frame, url) {
   const iframe = document.createElement("iframe");
   iframe.src = url;
@@ -99,43 +142,55 @@ function mountYoutube(frame, url) {
   iframe.allowFullscreen = true;
   iframe.loading = "lazy";
   frame.replaceChildren(iframe);
-  frame.classList.add("has-video");
 }
 
-function mountMp4(frame, videoSrc) {
+function mountMp4(frame, videoSrc, card) {
   fetch(videoSrc, { method: "HEAD" })
     .then((response) => {
-      if (!response.ok) {
-        return;
-      }
-
+      if (!response.ok) throw new Error("missing");
       const video = document.createElement("video");
       video.controls = true;
       video.preload = "metadata";
-      video.poster = frame.dataset.videoPoster;
+      video.playsInline = true;
+      if (frame.dataset.videoPoster) video.poster = frame.dataset.videoPoster;
       video.setAttribute("aria-label", frame.dataset.videoLabel || "Research video");
-
-      const source = document.createElement("source");
-      source.src = videoSrc;
-      source.type = "video/mp4";
-
-      video.append(source);
+      video.src = videoSrc;
       frame.replaceChildren(video);
-      frame.classList.add("has-video");
     })
-    .catch(() => {});
+    .catch(() => {
+      if (card) card.classList.add("is-missing");
+    });
 }
 
-videoFrames.forEach((frame) => {
+document.querySelectorAll(".video-frame").forEach((frame) => {
+  const card = frame.closest(".video-card");
   const youtubeUrl = frame.dataset.youtube;
   const videoSrc = frame.dataset.videoSrc;
 
   if (youtubeUrl) {
     mountYoutube(frame, youtubeUrl);
-    return;
-  }
-
-  if (videoSrc) {
-    mountMp4(frame, videoSrc);
+  } else if (videoSrc) {
+    mountMp4(frame, videoSrc, card);
+  } else if (card) {
+    card.classList.add("is-missing");
   }
 });
+
+/* Featured video plays silently while on screen (not for reduced-motion users). */
+const autoVideos = document.querySelectorAll("video[data-autoplay-in-view]");
+if (autoVideos.length && "IntersectionObserver" in window && !motionQuery.matches) {
+  const videoObserver = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        const video = entry.target;
+        if (entry.isIntersecting) {
+          video.play().catch(() => {});
+        } else {
+          video.pause();
+        }
+      });
+    },
+    { threshold: 0.4 },
+  );
+  autoVideos.forEach((video) => videoObserver.observe(video));
+}

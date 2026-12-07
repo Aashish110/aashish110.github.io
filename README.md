@@ -1,151 +1,44 @@
-# Aashish Sahu Personal Website
+# aashish110.github.io
 
-This folder contains your GitHub Pages personal website.
-
-It is built from your CV and includes:
-
-- Your profile photo
-- Interactive drone flying animation while scrolling
-- Robotics and UAV-focused homepage
-- Skills section
-- Selected projects
-- Publications, patents, and awards summary
-- CV download button
-- Reserved space for a future intro video
-
-## Very Important
-
-When uploading to GitHub, upload the files **inside** this folder.
-
-Your GitHub repository root should look like this:
-
-```text
-assets/
-index.html
-styles.css
-script.js
-README.md
-.nojekyll
-```
-
-Do not upload it like this:
-
-```text
-site/
-  index.html
-  styles.css
-  script.js
-```
-
-If `index.html` is inside a `site` folder, GitHub Pages will show a 404 page.
-
-## Step-by-Step GitHub Upload
-
-1. Open your GitHub repository:
-   `aashish110.github.io`
-
-2. Go to the main page of the repository.
-
-3. If you already see a `site` folder, delete it later after the new upload works.
-
-4. Click **Add file**.
-
-5. Click **Upload files**.
-
-6. Open this folder on your computer:
-   `outputs/site`
-
-7. Select everything inside it:
-   `assets`, `index.html`, `styles.css`, `script.js`, `README.md`, `.nojekyll`
-
-8. Drag those selected files and folders into GitHub.
-
-9. Click **Commit changes**.
-
-10. Go to **Settings > Pages**.
-
-11. Use these settings:
-
-```text
-Source: Deploy from a branch
-Branch: main
-Folder: /root
-```
-
-12. Wait 2-10 minutes.
-
-13. Open:
-   `https://aashish110.github.io`
-
-## How To Add Your Videos Later
-
-The website now has space for:
-
-- One personal introduction video
-- Four research experiment videos
-
-### Option A: Upload MP4 Files To GitHub
-
-Use this only for small videos. Very large videos are better on YouTube.
-
-1. Rename your videos to these filenames:
-
-```text
-aashish-intro.mp4
-uav-swarm-payload.mp4
-passenger-drone.mp4
-hybrid-drone-quadruped.mp4
-robotics-prototypes.mp4
-```
-
-2. Upload them inside this folder:
-
-```text
-assets/videos/
-```
-
-3. The final paths should look like this:
-
-```text
-assets/videos/aashish-intro.mp4
-assets/videos/uav-swarm-payload.mp4
-assets/videos/passenger-drone.mp4
-assets/videos/hybrid-drone-quadruped.mp4
-assets/videos/robotics-prototypes.mp4
-```
-
-4. Commit changes.
-
-The website will automatically replace the placeholders with video players.
-
-### Option B: Use YouTube Links
-
-Use this for many videos or large video files.
-
-1. Upload your video to YouTube.
-2. Set it as **Unlisted** if you do not want it searchable.
-3. Click **Share > Embed**.
-4. Copy the embed URL. It usually looks like:
-
-```text
-https://www.youtube.com/embed/VIDEO_ID
-```
-
-5. Send the link here, or paste it into the matching `data-youtube=""` field in `index.html`.
-
-## Things You May Want To Edit
-
-- In `index.html`, update the LinkedIn URL if your actual LinkedIn profile link is different.
-- In `index.html`, update the GitHub URL if your username casing is different.
-- If you do not want your full CV public, remove `assets/cv-aashish-sahu-2026.pdf` and remove the CV links from `index.html`.
-- If you want your phone number hidden, make a public version of the CV before uploading.
+Research website of **Aashish Sahu**, robotics researcher at IIT Hyderabad.
+Live at <https://aashish110.github.io/>. Plain HTML, CSS and JavaScript served
+by GitHub Pages, with no build step.
 
 ## Files
 
-- `index.html` - website content
-- `styles.css` - design and layout
-- `script.js` - copy email button, drone scroll animation, and automatic video loading
-- `assets/aashish-sahu.png` - your profile photo
-- `assets/cv-aashish-sahu-2026.pdf` - your CV
-- `assets/videos/` - your research experiment videos
-- `.nojekyll` - tells GitHub Pages to publish the files as plain static files
+| File | What it holds |
+| --- | --- |
+| `index.html` | All page content: research, media, news, publications, patents, projects, CV, contact |
+| `styles.css` | Look and layout |
+| `script.js` | Flying drone, mobile menu, publication/patent filters, videos, copy-email |
+| `motion.js` | Animations using the [Motion](https://motion.dev) library from the jsDelivr CDN |
+| `assets/` | Photo, CV PDF, favicon, videos |
+| `roboiitech/` | RoboIITech pages |
+
+## Common updates
+
+**Add a paper.** In `index.html`, copy one `<li class="pub">` block inside
+`<ol class="pub-list">` and edit it. Set `data-tags` to `journal` or
+`conference`, and add `review` while it is under review. Use the badges
+`<span class="badge ok">Accepted</span>` or
+`<span class="badge review">Under review</span>`. Then update the counts in the
+filter buttons above the list and the number in the stats strip.
+
+**Change a patent status.** Find the row in `<ul class="patent-list">` and change
+both `data-tags` (`granted`, `published`, `filed`) and the badge text. Update
+the counts in the filter buttons and the section note.
+
+**Add a video.** Put the MP4 in `assets/videos/` with one of these names:
+`uav-swarm-payload.mp4`, `passenger-drone.mp4`, `robotics-prototypes.mp4`,
+`aashish-intro.mp4`. Its card appears by itself. For YouTube, paste the embed
+URL (`https://www.youtube.com/embed/VIDEO_ID`) into that card's `data-youtube`.
+Keep MP4s under about 25 MB; GitHub refuses files over 100 MB.
+
+**New CV.** Replace `assets/cv-aashish-sahu-2026.pdf` (same name keeps every
+link working).
+
+## Motion and accessibility
+
+Animations run only when the visitor's device allows motion. If the Motion
+library cannot load, the page shows everything after at most 3 seconds, so the
+content never depends on the CDN.
