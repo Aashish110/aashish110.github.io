@@ -314,3 +314,26 @@ if (autoVideos.length && "IntersectionObserver" in window && !motionQuery.matche
   );
   autoVideos.forEach((video) => videoObserver.observe(video));
 }
+
+/* ---------- Click a research photo to enlarge it ---------- */
+const lightbox = document.querySelector(".lightbox");
+if (lightbox && typeof lightbox.showModal === "function") {
+  const lightboxImg = lightbox.querySelector("img");
+  const lightboxCaption = lightbox.querySelector(".lightbox-caption");
+
+  document.querySelectorAll("[data-zoom]").forEach((button) => {
+    button.addEventListener("click", () => {
+      const img = button.querySelector("img");
+      const caption = button.closest("figure")?.querySelector("figcaption");
+      lightboxImg.src = img.currentSrc || img.src;
+      lightboxImg.alt = img.alt;
+      lightboxCaption.textContent = caption ? caption.textContent : img.alt;
+      lightbox.showModal();
+    });
+  });
+
+  lightbox.querySelector(".lightbox-close").addEventListener("click", () => lightbox.close());
+  lightbox.addEventListener("click", (event) => {
+    if (event.target === lightbox) lightbox.close();
+  });
+}

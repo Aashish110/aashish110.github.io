@@ -644,21 +644,6 @@ h4 {
   padding: 1.4rem;
 }
 
-.theme-art {
-  background: linear-gradient(160deg, var(--leaf-soft), color-mix(in srgb, var(--steel) 70%, var(--soft)));
-  border-radius: 8px;
-  color: var(--ink);
-  display: block;
-  height: auto;
-  margin-bottom: 1.2rem;
-  padding: 0.6rem;
-  width: 100%;
-}
-
-.theme-art .accent {
-  color: var(--leaf);
-}
-
 .theme p {
   color: var(--muted);
 }
@@ -1495,4 +1480,112 @@ h4 {
 
 .media-more {
   margin: 1.5rem 0 0;
+}
+
+/* ---------------- Research photos ---------------- */
+
+.theme-media {
+  margin: 0 0 1.2rem;
+}
+
+.theme-media-frame {
+  aspect-ratio: 3 / 2;
+  background: var(--soft);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  display: grid;
+  gap: 2px;
+  overflow: hidden;
+}
+
+.theme-media.duo .theme-media-frame {
+  background: var(--line);
+  grid-template-columns: 1fr 1fr;
+}
+
+.zoom {
+  background: none;
+  border: 0;
+  cursor: zoom-in;
+  display: block;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  padding: 0;
+  width: 100%;
+}
+
+.zoom img {
+  height: 100%;
+  object-fit: cover;
+  transition: transform 600ms var(--ease);
+  width: 100%;
+}
+
+.theme-media.contain .zoom img {
+  object-fit: contain;
+  padding: 0.4rem;
+}
+
+.zoom:hover img {
+  transform: scale(1.04);
+}
+
+.theme-media figcaption {
+  color: var(--muted);
+  font-size: 0.82rem;
+  line-height: 1.4;
+  margin-top: 0.55rem;
+}
+
+/* ---------------- Lightbox ---------------- */
+
+.lightbox {
+  background: var(--paper);
+  border: 0;
+  border-radius: 12px;
+  box-shadow: 0 40px 90px -30px rgba(0, 0, 0, 0.6);
+  max-height: 92vh;
+  max-width: min(1200px, 94vw);
+  padding: 1rem;
+}
+
+.lightbox::backdrop {
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  background: rgba(21, 23, 19, 0.72);
+}
+
+.lightbox img {
+  height: auto;
+  margin: 0 auto;
+  max-height: calc(92vh - 6rem);
+  max-width: 100%;
+  object-fit: contain;
+}
+
+.lightbox-caption {
+  color: var(--muted);
+  font-size: 0.92rem;
+  margin: 0.8rem 0 0;
+  max-width: 70ch;
+}
+
+.lightbox-close {
+  align-items: center;
+  background: var(--ink);
+  border: 0;
+  border-radius: 50%;
+  color: var(--soft);
+  cursor: pointer;
+  display: flex;
+  font-size: 1.5rem;
+  height: 2.75rem;
+  justify-content: center;
+  line-height: 1;
+  position: absolute;
+  right: 0.6rem;
+  top: 0.6rem;
+  width: 2.75rem;
+  z-index: 1;
 }

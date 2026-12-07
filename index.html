@@ -66,17 +66,6 @@
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
 
-    <!-- Reusable drone drawing for the research diagrams -->
-    <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
-      <symbol id="drone" viewBox="0 0 48 20">
-        <path d="M4 6h16M28 6h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/>
-        <ellipse cx="6" cy="4" rx="6" ry="1.6" fill="currentColor" opacity=".35"/>
-        <ellipse cx="42" cy="4" rx="6" ry="1.6" fill="currentColor" opacity=".35"/>
-        <rect x="16" y="5" width="16" height="8" rx="2.5" fill="currentColor"/>
-        <path d="M12 6v3M36 6v3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-      </symbol>
-    </svg>
-
     <div class="flight-layer" aria-hidden="true">
       <canvas class="flight-canvas"></canvas>
       <div class="scroll-drone" data-scroll-drone>
@@ -280,15 +269,14 @@
 
         <div class="theme-grid">
           <article class="theme">
-            <svg class="theme-art" viewBox="0 0 160 96" role="img" aria-label="Drone above a ground robot with a deployment path">
-              <path d="M8 84h144" stroke="currentColor" stroke-width="1.5" opacity=".35"/>
-              <rect x="86" y="60" width="44" height="16" rx="4" fill="currentColor" opacity=".85"/>
-              <circle cx="94" cy="80" r="5" fill="var(--paper)" stroke="currentColor" stroke-width="2"/>
-              <circle cx="122" cy="80" r="5" fill="var(--paper)" stroke="currentColor" stroke-width="2"/>
-              <use href="#drone" x="20" y="14" width="56" height="24" class="accent"/>
-              <path d="M48 40 C 60 60, 80 58, 100 56" stroke="var(--clay)" stroke-width="1.8" stroke-dasharray="4 4" fill="none"/>
-              <path d="M96 52l6 4-7 3" stroke="var(--clay)" stroke-width="1.8" fill="none" stroke-linecap="round"/>
-            </svg>
+            <figure class="theme-media contain">
+              <div class="theme-media-frame">
+              <button class="zoom" type="button" data-zoom aria-label="Enlarge image: Diagram of the mother–child UAV–UGV system: a ground vehicle carries the mother drone, the mother takes off, launches and recovers a child drone, and lands.">
+                <img src="assets/research/mother-child-uav-ugv.png" width="1328" height="663" loading="lazy" decoding="async" alt="Diagram of the mother–child UAV–UGV system: a ground vehicle carries the mother drone, the mother takes off, launches and recovers a child drone, and lands.">
+              </button>
+              </div>
+              <figcaption>Mother–child UAV–UGV mission concept: take-off from a ground vehicle, in-flight deployment and recovery of the child drone, and landing.</figcaption>
+            </figure>
             <h3>Heterogeneous aerial–ground teams</h3>
             <p>
               Mother–child UAV–UGV systems, a hybrid drone–quadruped that is
@@ -299,14 +287,17 @@
           </article>
 
           <article class="theme">
-            <svg class="theme-art" viewBox="0 0 160 96" role="img" aria-label="Drone with a robotic arm grasping a box">
-              <path d="M8 84h144" stroke="currentColor" stroke-width="1.5" opacity=".35"/>
-              <use href="#drone" x="48" y="8" width="64" height="27" class="accent"/>
-              <path d="M80 34 L 70 52 L 86 66" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-              <circle cx="70" cy="52" r="3.5" fill="currentColor"/>
-              <path d="M82 64l-4 8M90 66l2 8" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
-              <rect x="74" y="72" width="22" height="12" rx="2" fill="var(--clay)"/>
-            </svg>
+            <figure class="theme-media duo">
+              <div class="theme-media-frame">
+              <button class="zoom" type="button" data-zoom aria-label="Enlarge image: Arm–leg hybrid drone standing on its geared legs outdoors.">
+                <img src="assets/research/arm-leg-hybrid-drone.jpg" width="592" height="590" loading="lazy" decoding="async" alt="Arm–leg hybrid drone standing on its geared legs outdoors.">
+              </button>
+              <button class="zoom" type="button" data-zoom aria-label="Enlarge image: Drone in flight holding two objects with its grippers.">
+                <img src="assets/research/dual-gripper-aerial-manipulation.jpg" width="370" height="337" loading="lazy" decoding="async" alt="Drone in flight holding two objects with its grippers.">
+              </button>
+              </div>
+              <figcaption>Left: arm–leg hybrid drone. Right: dual-gripper aerial manipulation in flight.</figcaption>
+            </figure>
             <h3>Aerial manipulation</h3>
             <p>
               Arm–leg hybrid drones, a hexacopter with scissor lift and suction
@@ -317,15 +308,14 @@
           </article>
 
           <article class="theme">
-            <svg class="theme-art" viewBox="0 0 160 96" role="img" aria-label="Four drones carrying one payload with cables">
-              <use href="#drone" x="6" y="10" width="40" height="17" class="accent"/>
-              <use href="#drone" x="42" y="2" width="40" height="17" class="accent"/>
-              <use href="#drone" x="80" y="2" width="40" height="17" class="accent"/>
-              <use href="#drone" x="114" y="10" width="40" height="17" class="accent"/>
-              <path d="M26 24L70 66M62 16L76 66M100 16L84 66M134 24L90 66" stroke="currentColor" stroke-width="1.2" opacity=".55"/>
-              <rect x="64" y="64" width="32" height="18" rx="3" fill="var(--clay)"/>
-              <path d="M8 90h144" stroke="currentColor" stroke-width="1.5" opacity=".35"/>
-            </svg>
+            <figure class="theme-media">
+              <div class="theme-media-frame">
+              <button class="zoom" type="button" data-zoom aria-label="Enlarge image: Four quadcopters in flight carrying one payload on cables over an open field.">
+                <img src="assets/research/four-uav-payload-transport.jpg" width="829" height="600" loading="lazy" decoding="async" alt="Four quadcopters in flight carrying one payload on cables over an open field.">
+              </button>
+              </div>
+              <figcaption>Outdoor field test: four quadcopters carrying one payload by cables.</figcaption>
+            </figure>
             <h3>Multi-UAV cooperation</h3>
             <p>
               Leader–follower swarms with RTK and MQTT for cooperative
@@ -336,15 +326,14 @@
           </article>
 
           <article class="theme">
-            <svg class="theme-art" viewBox="0 0 160 96" role="img" aria-label="Drone holding position against wind with an auxiliary thruster">
-              <path d="M10 30h34M4 44h46M14 58h30" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity=".45"/>
-              <path d="M40 26l6 4-6 4M44 40l6 4-6 4" stroke="currentColor" stroke-width="1.6" fill="none" opacity=".45"/>
-              <use href="#drone" x="62" y="26" width="72" height="30" class="accent"/>
-              <rect x="134" y="38" width="10" height="10" rx="2" fill="var(--clay)"/>
-              <path d="M144 43h10" stroke="var(--clay)" stroke-width="2" stroke-linecap="round"/>
-              <circle cx="98" cy="74" r="8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="3 3"/>
-              <path d="M98 66v16M90 74h16" stroke="currentColor" stroke-width="1" opacity=".6"/>
-            </svg>
+            <figure class="theme-media contain">
+              <div class="theme-media-frame">
+              <button class="zoom" type="button" data-zoom aria-label="Enlarge image: Test multirotor labelled with RTK and primary controller, secondary controller, battery and secondary propulsion system.">
+                <img src="assets/research/secondary-propulsion-drone.jpg" width="1020" height="614" loading="lazy" decoding="async" alt="Test multirotor labelled with RTK and primary controller, secondary controller, battery and secondary propulsion system.">
+              </button>
+              </div>
+              <figcaption>Test platform: RTK with primary controller, secondary controller and the secondary propulsion system for wind resilience.</figcaption>
+            </figure>
             <h3>Robust flight and propulsion</h3>
             <p>
               A dual-controller auxiliary-thruster architecture for
@@ -840,6 +829,12 @@
         <a href="assets/cv-aashish-sahu-2026.pdf">CV</a>
       </div>
     </footer>
+
+    <dialog class="lightbox" aria-label="Enlarged image">
+      <button class="lightbox-close" type="button" aria-label="Close">×</button>
+      <img alt="">
+      <p class="lightbox-caption"></p>
+    </dialog>
 
     <script src="script.js"></script>
     <script type="module" src="motion.js"></script>
