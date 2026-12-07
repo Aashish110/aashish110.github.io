@@ -3,17 +3,17 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Aashish Sahu | Aerial–Ground Robotics Researcher, IIT Hyderabad</title>
+    <title>Dr. Aashish Sahu | Aerial–Ground Robotics Researcher, IIT Hyderabad</title>
     <meta
       name="description"
-      content="Aashish Sahu, Ph.D. (Robotics), IIT Hyderabad. Research on heterogeneous aerial–ground robot teams, aerial manipulation, multi-UAV cooperation and robust flight control. 13 papers and 29 patent and design filings."
+      content="Dr. Aashish Sahu, Ph.D. (Robotics), IIT Hyderabad. Research on heterogeneous aerial–ground robot teams, aerial manipulation, multi-UAV cooperation and robust flight control. 13 papers and 29 patent and design filings."
     >
-    <meta name="author" content="Aashish Sahu">
+    <meta name="author" content="Dr. Aashish Sahu">
     <link rel="canonical" href="https://aashish110.github.io/">
     <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
     <meta name="theme-color" content="#151713">
 
-    <meta property="og:title" content="Aashish Sahu | Aerial–Ground Robotics Research">
+    <meta property="og:title" content="Dr. Aashish Sahu | Aerial–Ground Robotics Research">
     <meta
       property="og:description"
       content="Heterogeneous aerial–ground robot teams, aerial manipulation, multi-UAV cooperation and robust flight control. IIT Hyderabad."
@@ -28,10 +28,11 @@
         "@context": "https://schema.org",
         "@type": "Person",
         "name": "Aashish Sahu",
+        "honorificPrefix": "Dr.",
         "url": "https://aashish110.github.io/",
         "image": "https://aashish110.github.io/assets/aashish-sahu.png",
         "jobTitle": "Robotics Researcher",
-        "email": "mailto:me22resch11011@iith.ac.in",
+        "email": "mailto:aashishiith@gmail.com",
         "affiliation": { "@type": "CollegeOrUniversity", "name": "Indian Institute of Technology Hyderabad" },
         "alumniOf": [
           { "@type": "CollegeOrUniversity", "name": "Indian Institute of Technology Hyderabad" },
@@ -77,23 +78,93 @@
     </svg>
 
     <div class="flight-layer" aria-hidden="true">
-      <div class="flight-trail"></div>
+      <canvas class="flight-canvas"></canvas>
       <div class="scroll-drone" data-scroll-drone>
-        <span class="drone-arm drone-arm-horizontal"></span>
-        <span class="drone-arm drone-arm-vertical"></span>
-        <span class="rotor rotor-top-left"></span>
-        <span class="rotor rotor-top-right"></span>
-        <span class="rotor rotor-bottom-left"></span>
-        <span class="rotor rotor-bottom-right"></span>
-        <span class="drone-core"></span>
-        <span class="drone-camera"></span>
+        <div class="drone-shadow"></div>
+        <div class="drone-yaw">
+          <div class="drone-bank">
+            <div class="drone-hover">
+              <svg class="drone-svg" viewBox="-60 -60 120 120">
+                <defs>
+                  <linearGradient id="dg-body" x1="0" y1="-1" x2="0" y2="1">
+                    <stop offset="0" stop-color="#3a8a77"/>
+                    <stop offset=".55" stop-color="#235f50"/>
+                    <stop offset="1" stop-color="#151713"/>
+                  </linearGradient>
+                  <linearGradient id="dg-arm" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0" stop-color="#2b302a"/>
+                    <stop offset="1" stop-color="#121411"/>
+                  </linearGradient>
+                  <radialGradient id="dg-motor" cx=".35" cy=".35" r=".8">
+                    <stop offset="0" stop-color="#e9eee9"/>
+                    <stop offset=".45" stop-color="#8b958f"/>
+                    <stop offset="1" stop-color="#262a25"/>
+                  </radialGradient>
+                  <radialGradient id="dg-disc">
+                    <stop offset="0" stop-color="#ffffff" stop-opacity=".05"/>
+                    <stop offset=".7" stop-color="#9fb6ad" stop-opacity=".22"/>
+                    <stop offset="1" stop-color="#ffffff" stop-opacity=".55"/>
+                  </radialGradient>
+                  <filter id="dg-glow" x="-200%" y="-200%" width="500%" height="500%">
+                    <feGaussianBlur stdDeviation="2.2" result="b"/>
+                    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+                  </filter>
+                </defs>
+
+                <!-- arms -->
+                <g stroke-linecap="round">
+                  <path d="M-32 -32L32 32M32 -32L-32 32" stroke="url(#dg-arm)" stroke-width="7"/>
+                  <path d="M-30 -31L-6 -7M30 -31L6 -7" stroke="#ffffff" stroke-opacity=".18" stroke-width="1.2"/>
+                </g>
+
+                <!-- rotors: disc blur + spinning blades + motor bell -->
+                <g class="rotor-unit" transform="translate(-32 -32)">
+                  <circle r="20" fill="url(#dg-disc)" stroke="#ffffff" stroke-opacity=".6" stroke-width=".8"/>
+                  <g class="blades cw"><rect x="-19" y="-1.9" width="38" height="3.8" rx="1.9" fill="#151713" fill-opacity=".62"/><rect x="-1.9" y="-19" width="3.8" height="38" rx="1.9" fill="#151713" fill-opacity=".18"/></g>
+                  <circle r="6.5" fill="url(#dg-motor)"/><circle r="2.2" fill="#151713"/>
+                </g>
+                <g class="rotor-unit" transform="translate(32 -32)">
+                  <circle r="20" fill="url(#dg-disc)" stroke="#ffffff" stroke-opacity=".6" stroke-width=".8"/>
+                  <g class="blades ccw"><rect x="-19" y="-1.9" width="38" height="3.8" rx="1.9" fill="#151713" fill-opacity=".62"/><rect x="-1.9" y="-19" width="3.8" height="38" rx="1.9" fill="#151713" fill-opacity=".18"/></g>
+                  <circle r="6.5" fill="url(#dg-motor)"/><circle r="2.2" fill="#151713"/>
+                </g>
+                <g class="rotor-unit" transform="translate(-32 32)">
+                  <circle r="20" fill="url(#dg-disc)" stroke="#ffffff" stroke-opacity=".6" stroke-width=".8"/>
+                  <g class="blades ccw"><rect x="-19" y="-1.9" width="38" height="3.8" rx="1.9" fill="#151713" fill-opacity=".62"/><rect x="-1.9" y="-19" width="3.8" height="38" rx="1.9" fill="#151713" fill-opacity=".18"/></g>
+                  <circle r="6.5" fill="url(#dg-motor)"/><circle r="2.2" fill="#151713"/>
+                </g>
+                <g class="rotor-unit" transform="translate(32 32)">
+                  <circle r="20" fill="url(#dg-disc)" stroke="#ffffff" stroke-opacity=".6" stroke-width=".8"/>
+                  <g class="blades cw"><rect x="-19" y="-1.9" width="38" height="3.8" rx="1.9" fill="#151713" fill-opacity=".62"/><rect x="-1.9" y="-19" width="3.8" height="38" rx="1.9" fill="#151713" fill-opacity=".18"/></g>
+                  <circle r="6.5" fill="url(#dg-motor)"/><circle r="2.2" fill="#151713"/>
+                </g>
+
+                <!-- body: canopy, stripe, highlight -->
+                <path d="M0 -22 C 11 -22 15 -12 15 0 C 15 13 10 21 0 21 C -10 21 -15 13 -15 0 C -15 -12 -11 -22 0 -22 Z" fill="url(#dg-body)" stroke="#ffffff" stroke-opacity=".55" stroke-width="1"/>
+                <path d="M-15 4 C -5 7 5 7 15 4 L 14.4 8 C 5 11 -5 11 -14.4 8 Z" fill="#b45b3d"/>
+                <ellipse cx="-4.5" cy="-11" rx="4" ry="7" fill="#ffffff" opacity=".28" transform="rotate(18 -4.5 -11)"/>
+                <rect x="-5" y="12" width="10" height="4" rx="1.5" fill="#0d0f0c" opacity=".7"/>
+
+                <!-- camera gimbal at the nose -->
+                <circle cx="0" cy="-24" r="5.6" fill="#151713" stroke="#ffffff" stroke-opacity=".7" stroke-width="1"/>
+                <circle cx="0" cy="-24" r="2.8" fill="#26453d"/>
+                <circle cx="-1" cy="-25.2" r="1" fill="#ffffff"/>
+
+                <!-- navigation lights -->
+                <circle class="nav-led" cx="-22" cy="-22" r="2.4" fill="#ff4d3d" filter="url(#dg-glow)"/>
+                <circle class="nav-led" cx="22" cy="-22" r="2.4" fill="#3dff8a" filter="url(#dg-glow)"/>
+                <circle class="strobe" cx="0" cy="23" r="2.6" fill="#ffffff" filter="url(#dg-glow)"/>
+              </svg>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
 
     <header class="site-header" aria-label="Primary">
-      <a class="brand" href="#top" aria-label="Aashish Sahu, home">
+      <a class="brand" href="#top" aria-label="Dr. Aashish Sahu, home">
         <span class="brand-mark">AS</span>
-        <span class="brand-name">Aashish Sahu</span>
+        <span class="brand-name">Dr. Aashish Sahu</span>
       </a>
       <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
         <span class="menu-bars" aria-hidden="true"></span>
@@ -115,7 +186,7 @@
       <section class="hero" id="top" aria-labelledby="hero-title">
         <div class="hero-copy">
           <p class="kicker">Robotics researcher · IIT Hyderabad</p>
-          <h1 id="hero-title">Aashish Sahu</h1>
+          <h1 id="hero-title">Dr. Aashish Sahu</h1>
           <p class="intro">
             I build heterogeneous aerial–ground robot teams: drones that carry,
             deploy and recover other robots, manipulate objects in flight, and
@@ -141,7 +212,7 @@
           <div class="hero-links" aria-label="Featured links">
             <a class="button" href="assets/cv-aashish-sahu-2026.pdf">Download CV</a>
             <a class="button secondary" href="https://scholar.google.com/citations?user=1OjMHWsAAAAJ">Google Scholar</a>
-            <a class="button secondary" href="mailto:me22resch11011@iith.ac.in">Email</a>
+            <a class="button secondary" href="mailto:aashishiith@gmail.com">Email</a>
           </div>
 
           <ul class="id-links" aria-label="Profiles">
@@ -155,7 +226,7 @@
           <div class="portrait-frame">
             <img
               src="assets/aashish-sahu.png"
-              alt="Portrait of Aashish Sahu."
+              alt="Portrait of Dr. Aashish Sahu."
               width="577"
               height="668"
             >
@@ -751,15 +822,15 @@
             <p class="contact-place">Indian Institute of Technology Hyderabad, Kandi, Sangareddy, Telangana, India</p>
           </div>
           <div class="contact-actions">
-            <a class="button" href="mailto:me22resch11011@iith.ac.in">me22resch11011@iith.ac.in</a>
-            <button class="button secondary" type="button" data-copy-email="me22resch11011@iith.ac.in">Copy email</button>
+            <a class="button" href="mailto:aashishiith@gmail.com">aashishiith@gmail.com</a>
+            <button class="button secondary" type="button" data-copy-email="aashishiith@gmail.com">Copy email</button>
           </div>
         </div>
       </section>
     </main>
 
     <footer class="footer">
-      <p>&copy; <span id="year">2026</span> Aashish Sahu</p>
+      <p>&copy; <span id="year">2026</span> Dr. Aashish Sahu</p>
       <div class="footer-links">
         <a href="https://scholar.google.com/citations?user=1OjMHWsAAAAJ">Google Scholar</a>
         <a href="https://orcid.org/0009-0000-0600-0042">ORCID</a>

@@ -5,59 +5,179 @@ if (year) {
   year.textContent = new Date().getFullYear();
 }
 
-/* ---------- Scroll-driven drone ---------- */
-const scrollDrone = document.querySelector("[data-scroll-drone]");
+/* ---------- Scroll-driven drone ----------
+   The page scroll sets a target point along a flight path. The drone follows
+   it with spring physics, turns its nose toward where it is going, pitches
+   forward with speed, rolls into turns, climbs and descends (size and shadow),
+   and leaves a fading contrail. It flies in from the right on page load. */
 const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+const drone = document.querySelector("[data-scroll-drone]");
+const droneYaw = drone && drone.querySelector(".drone-yaw");
+const droneBank = drone && drone.querySelector(".drone-bank");
+const droneShadow = drone && drone.querySelector(".drone-shadow");
+const trailCanvas = document.querySelector(".flight-canvas");
+const trailCtx = trailCanvas && trailCanvas.getContext("2d");
+
 const droneWaypoints = [
-  { x: 0.82, y: 0.18, tilt: -7 },
-  { x: 0.16, y: 0.28, tilt: -14 },
-  { x: 0.74, y: 0.43, tilt: 12 },
-  { x: 0.28, y: 0.58, tilt: -10 },
-  { x: 0.86, y: 0.72, tilt: 9 },
-  { x: 0.2, y: 0.24, tilt: -8 },
+  { x: 0.82, y: 0.2 },
+  { x: 0.14, y: 0.3 },
+  { x: 0.78, y: 0.46 },
+  { x: 0.24, y: 0.62 },
+  { x: 0.86, y: 0.74 },
+  { x: 0.5, y: 0.36 },
+  { x: 0.16, y: 0.22 },
 ];
-let droneTicking = false;
 
-const lerp = (start, end, amount) => start + (end - start) * amount;
-const smoothstep = (amount) => amount * amount * (3 - 2 * amount);
+const flight = {
+  x: 0, y: 0, vx: 0, vy: 0,
+  heading: -90, roll: 0, pitch: 0,
+  last: 0, running: false, started: false,
+  trail: [], width: 0, height: 0,
+};
 
-function updateDroneFlight() {
-  droneTicking = false;
-  if (!scrollDrone || motionQuery.matches) return;
+const smoothstep = (t) => t * t * (3 - 2 * t);
+const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 
+function flightTarget() {
   const root = document.documentElement;
-  const scrollRange = root.scrollHeight - window.innerHeight;
-  const progress = scrollRange > 0 ? window.scrollY / scrollRange : 0;
-  const segmentCount = droneWaypoints.length - 1;
-  const rawSegment = Math.min(progress * segmentCount, segmentCount - 0.001);
-  const segmentIndex = Math.floor(rawSegment);
-  const localProgress = smoothstep(rawSegment - segmentIndex);
-  const current = droneWaypoints[segmentIndex];
-  const next = droneWaypoints[segmentIndex + 1];
-  const drift = Math.sin(progress * Math.PI * 8) * 0.035;
-  const x = lerp(current.x, next.x, localProgress);
-  const y = lerp(current.y, next.y, localProgress) + drift;
-  const tilt = lerp(current.tilt, next.tilt, localProgress);
-  const scale = window.innerWidth < 680 ? 0.68 : 1;
-
-  root.style.setProperty("--drone-x", `${Math.round(x * 100)}vw`);
-  root.style.setProperty("--drone-y", `${Math.round(y * 100)}vh`);
-  root.style.setProperty("--drone-tilt", `${tilt.toFixed(1)}deg`);
-  root.style.setProperty("--drone-scale", scale.toString());
-  root.style.setProperty("--trail-opacity", `${0.38 + Math.abs(Math.sin(progress * Math.PI * 4)) * 0.36}`);
+  const range = root.scrollHeight - window.innerHeight;
+  const progress = range > 0 ? clamp(window.scrollY / range, 0, 1) : 0;
+  const segments = droneWaypoints.length - 1;
+  const raw = Math.min(progress * segments, segments - 0.0001);
+  const i = Math.floor(raw);
+  const t = smoothstep(raw - i);
+  const a = droneWaypoints[i];
+  const b = droneWaypoints[i + 1];
+  // A gentle S-weave on top of the waypoint path.
+  const weave = Math.sin(progress * Math.PI * 10) * 0.025;
+  return {
+    x: (a.x + (b.x - a.x) * t + weave) * flight.width,
+    y: (a.y + (b.y - a.y) * t) * flight.height,
+    altitude: 0.5 + 0.5 * Math.sin(progress * Math.PI * 3), // 0 low, 1 high
+  };
 }
 
-function requestDroneFlightUpdate() {
-  if (droneTicking) return;
-  droneTicking = true;
-  window.requestAnimationFrame(updateDroneFlight);
+function sizeFlightCanvas() {
+  flight.width = window.innerWidth;
+  flight.height = window.innerHeight;
+  if (!trailCanvas) return;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  trailCanvas.width = Math.round(flight.width * dpr);
+  trailCanvas.height = Math.round(flight.height * dpr);
+  trailCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
 }
 
-if (scrollDrone) {
-  updateDroneFlight();
-  window.addEventListener("scroll", requestDroneFlightUpdate, { passive: true });
-  window.addEventListener("resize", requestDroneFlightUpdate);
-  motionQuery.addEventListener("change", updateDroneFlight);
+function drawTrail() {
+  if (!trailCtx) return;
+  trailCtx.clearRect(0, 0, flight.width, flight.height);
+  const points = flight.trail;
+  const n = points.length;
+  if (n < 2) return;
+  trailCtx.lineCap = "round";
+  for (let i = 1; i < n; i += 1) {
+    const f = i / (n - 1); // 0 = oldest, 1 = newest
+    const r = Math.round(35 + (159 - 35) * f);
+    const g = Math.round(95 + (79 - 95) * f);
+    const bl = Math.round(80 + (53 - 80) * f);
+    trailCtx.strokeStyle = `rgba(${r}, ${g}, ${bl}, ${(f ** 1.6 * 0.55).toFixed(3)})`;
+    trailCtx.lineWidth = 0.6 + f * 2.8;
+    trailCtx.beginPath();
+    trailCtx.moveTo(points[i - 1].x, points[i - 1].y);
+    trailCtx.lineTo(points[i].x, points[i].y);
+    trailCtx.stroke();
+  }
+  // Small glowing dots every few points for a "telemetry" feel.
+  for (let i = n - 1; i >= 0; i -= 6) {
+    const f = i / (n - 1);
+    trailCtx.fillStyle = `rgba(159, 79, 53, ${(f * 0.5).toFixed(3)})`;
+    trailCtx.beginPath();
+    trailCtx.arc(points[i].x, points[i].y, 1.2 + f * 1.4, 0, Math.PI * 2);
+    trailCtx.fill();
+  }
+}
+
+function flightStep(now) {
+  const dt = flight.last ? Math.min(0.05, (now - flight.last) / 1000) : 1 / 60;
+  flight.last = now;
+
+  const target = flightTarget();
+  const stiffness = 34;
+  const damping = 9.5; // slightly under critical: a soft overshoot, like a real multirotor
+  flight.vx += (stiffness * (target.x - flight.x) - damping * flight.vx) * dt;
+  flight.vy += (stiffness * (target.y - flight.y) - damping * flight.vy) * dt;
+  flight.x += flight.vx * dt;
+  flight.y += flight.vy * dt;
+
+  const speed = Math.hypot(flight.vx, flight.vy);
+  const previousHeading = flight.heading;
+  if (speed > 30) {
+    const desired = (Math.atan2(flight.vy, flight.vx) * 180) / Math.PI + 90;
+    let delta = ((desired - flight.heading + 540) % 360) - 180;
+    flight.heading += delta * Math.min(1, dt * 5);
+  }
+  const turnRate = (((flight.heading - previousHeading + 540) % 360) - 180) / dt;
+  flight.roll += (clamp(turnRate * 0.12, -28, 28) - flight.roll) * Math.min(1, dt * 6);
+  flight.pitch += (clamp(speed * 0.045, 0, 26) - flight.pitch) * Math.min(1, dt * 6);
+
+  const small = flight.width < 680;
+  const scale = (0.9 + target.altitude * 0.2) * (1 + Math.min(speed, 900) / 9000);
+  drone.style.transform = `translate3d(${flight.x.toFixed(1)}px, ${flight.y.toFixed(1)}px, 0)`;
+  droneYaw.style.transform = `rotate(${flight.heading.toFixed(2)}deg) scale(${scale.toFixed(3)})`;
+  droneBank.style.transform = `perspective(420px) rotateX(${flight.pitch.toFixed(2)}deg) rotateY(${flight.roll.toFixed(2)}deg)`;
+  const lift = small ? 0.6 : 1;
+  const sx = (12 + target.altitude * 22) * lift;
+  const sy = (20 + target.altitude * 30) * lift;
+  droneShadow.style.transform = `translate(-50%, -50%) translate(${sx.toFixed(1)}px, ${sy.toFixed(1)}px) scale(${(1 - target.altitude * 0.2).toFixed(3)})`;
+  droneShadow.style.opacity = (0.95 - target.altitude * 0.45).toFixed(2);
+
+  // Contrail: grow while moving, shrink away when hovering.
+  if (speed > 12) {
+    flight.trail.push({ x: flight.x, y: flight.y });
+    if (flight.trail.length > 70) flight.trail.shift();
+  } else if (flight.trail.length) {
+    flight.trail.splice(0, 2);
+  }
+  drawTrail();
+
+  const settled = speed < 2 && Math.abs(target.x - flight.x) < 0.5 && Math.abs(target.y - flight.y) < 0.5;
+  if (settled && !flight.trail.length) {
+    flight.running = false;
+    flight.last = 0;
+    return;
+  }
+  window.requestAnimationFrame(flightStep);
+}
+
+function wakeFlight() {
+  if (!drone || motionQuery.matches || flight.running) return;
+  flight.running = true;
+  window.requestAnimationFrame(flightStep);
+}
+
+function startFlight() {
+  if (!drone || !droneYaw || motionQuery.matches) return;
+  sizeFlightCanvas();
+  if (!flight.started) {
+    // Enter from beyond the right edge.
+    const target = flightTarget();
+    flight.x = flight.width + 120;
+    flight.y = target.y - 80;
+    flight.started = true;
+  }
+  wakeFlight();
+}
+
+if (drone) {
+  startFlight();
+  window.addEventListener("scroll", wakeFlight, { passive: true });
+  window.addEventListener("resize", () => {
+    sizeFlightCanvas();
+    wakeFlight();
+  });
+  motionQuery.addEventListener("change", () => {
+    if (!motionQuery.matches) startFlight();
+    else if (trailCtx) trailCtx.clearRect(0, 0, flight.width, flight.height);
+  });
 }
 
 /* ---------- Mobile menu ---------- */
