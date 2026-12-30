@@ -13,6 +13,9 @@ const EASE = [0.22, 1, 0.36, 1];
 // ".motion :is(...)" list in styles.css.
 const REVEAL = [
   ".proof-strip > div",
+  ".portrait",
+  ".about-copy",
+  ".exp-card",
   ".section-head",
   ".theme",
   ".feature-video-copy",
@@ -100,34 +103,24 @@ function heroIntro(animate, stagger) {
   [
     [".hero .kicker", 0.05],
     [".hero .intro", 0.55],
-    [".hero-facts", 0.7],
-    [".hero-links", 0.82],
-    [".id-links", 0.92],
+    [".hero-links", 0.7],
+    [".id-links", 0.82],
+    [".reel", 0.35],
   ].forEach(([selector, delay]) => {
     const el = document.querySelector(selector);
     if (el) animate(el, { opacity: [0, 1], y: [22, 0] }, { duration: 0.9, delay, ease: EASE });
   });
 
-  const portrait = document.querySelector(".portrait");
-  const frame = document.querySelector(".portrait-frame");
-  if (portrait) animate(portrait, { opacity: [0, 1] }, { duration: 0.4, delay: 0.3 });
-  if (frame) {
-    animate(
-      frame,
-      { clipPath: ["inset(100% 0% 0% 0% round 8px)", "inset(0% 0% 0% 0% round 8px)"] },
-      { duration: 1.2, delay: 0.3, ease: EASE },
-    );
-  }
 }
 
 /* ---------- Portrait drifts as the hero scrolls away ---------- */
 function portraitParallax(animate, scroll) {
-  const hero = document.querySelector(".hero");
+  const about = document.querySelector(".about");
   const img = document.querySelector(".portrait-frame img");
-  if (!hero || !img) return;
-  scroll(animate(img, { y: ["0%", "7%"], scale: [1.06, 1.12] }, { ease: "linear" }), {
-    target: hero,
-    offset: ["start start", "end start"],
+  if (!about || !img) return;
+  scroll(animate(img, { y: ["-3%", "4%"], scale: [1.08, 1.12] }, { ease: "linear" }), {
+    target: about,
+    offset: ["start end", "end start"],
   });
 }
 

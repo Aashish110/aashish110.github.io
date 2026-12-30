@@ -49,7 +49,7 @@
       }
     </script>
 
-    <link rel="preload" href="assets/aashish-sahu.png" as="image">
+    <link rel="preload" href="assets/videos/research-highlights-poster.jpg" as="image">
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
     <link rel="stylesheet" href="styles.css">
     <script>
@@ -160,8 +160,8 @@
         <span class="menu-label">Menu</span>
       </button>
       <nav class="nav" id="site-nav" aria-label="Main navigation">
+        <a href="#videos">Videos</a>
         <a href="#research">Research</a>
-        <a href="#media">Media</a>
         <a href="#publications">Publications</a>
         <a href="#patents">Patents</a>
         <a href="#projects">Projects</a>
@@ -171,60 +171,65 @@
     </header>
 
     <main id="main">
-      <!-- ============ HERO ============ -->
+      <!-- ============ HERO: name + research showreel ============ -->
       <section class="hero" id="top" aria-labelledby="hero-title">
-        <div class="hero-copy">
-          <p class="kicker">Robotics researcher · IIT Hyderabad</p>
-          <h1 id="hero-title">Dr. Aashish Sahu</h1>
-          <p class="intro">
-            I build heterogeneous aerial–ground robot teams: drones that carry,
-            deploy and recover other robots, manipulate objects in flight, and
-            hold position in the wind, taken from design and control all the
-            way to outdoor field trials.
-          </p>
-
-          <dl class="hero-facts">
-            <div>
-              <dt>Now</dt>
-              <dd>Postdoctoral Researcher, Department of Artificial Intelligence, IIT Hyderabad (from July 2026)</dd>
+        <div class="hero-inner">
+          <div class="hero-copy">
+            <p class="kicker">Robotics researcher · IIT Hyderabad</p>
+            <h1 id="hero-title">Dr. Aashish Sahu</h1>
+            <p class="intro">
+              I build aerial–ground robot teams: drones that carry, deploy and
+              recover other robots, grasp objects in flight and hold position in
+              the wind, taken from design and control to outdoor field trials.
+            </p>
+            <div class="hero-links" aria-label="Featured links">
+              <button class="button light" type="button" data-reel-sound>
+                <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>
+                Watch with sound
+              </button>
+              <a class="button ghost" href="assets/cv-aashish-sahu-2026.pdf">Download CV</a>
+              <a class="button ghost" href="https://scholar.google.com/citations?user=1OjMHWsAAAAJ">Google Scholar</a>
             </div>
-            <div>
-              <dt>Ph.D.</dt>
-              <dd>Mechanical Engineering (Robotics), IIT Hyderabad, 2022–2026 · Advisor: Prof. R. Prasanth Kumar</dd>
-            </div>
-            <div>
-              <dt>Founder</dt>
-              <dd><a href="roboiitech/">RoboIITech</a>, robotics education and prototyping</dd>
-            </div>
-          </dl>
-
-          <div class="hero-links" aria-label="Featured links">
-            <a class="button" href="assets/cv-aashish-sahu-2026.pdf">Download CV</a>
-            <a class="button secondary" href="https://scholar.google.com/citations?user=1OjMHWsAAAAJ">Google Scholar</a>
-            <a class="button secondary" href="mailto:aashishiith@gmail.com">Email</a>
+            <ul class="id-links" aria-label="Profiles">
+              <li><a href="mailto:aashishiith@gmail.com">aashishiith@gmail.com</a></li>
+              <li><a href="https://orcid.org/0009-0000-0600-0042">ORCID</a></li>
+              <li><a href="https://www.linkedin.com/in/dr-aashish-sahu-619930171/">LinkedIn</a></li>
+              <li><a href="https://github.com/Aashish110">GitHub</a></li>
+              <li><a href="roboiitech/">RoboIITech</a></li>
+            </ul>
           </div>
 
-          <ul class="id-links" aria-label="Profiles">
-            <li><a href="https://orcid.org/0009-0000-0600-0042">ORCID</a></li>
-            <li><a href="https://www.linkedin.com/in/dr-aashish-sahu-619930171/">LinkedIn</a></li>
-            <li><a href="https://github.com/Aashish110">GitHub</a></li>
-          </ul>
+          <figure class="reel" aria-label="Research highlights video">
+            <div class="reel-frame">
+              <video
+                id="reel"
+                src="assets/videos/research-highlights.mp4"
+                poster="assets/videos/research-highlights-poster.jpg"
+                muted
+                loop
+                playsinline
+                preload="auto"
+                data-reel
+                aria-label="Research highlights: six experiments in under two minutes"
+              ></video>
+              <button class="reel-sound" type="button" data-reel-sound aria-label="Play the research video with sound">
+                <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>
+                <span>Sound on</span>
+              </button>
+            </div>
+            <figcaption class="reel-chapters">
+              <span class="reel-chapters-label">6 experiments in 1:44 · jump to</span>
+              <ol>
+                <li><button type="button" data-chapter="6.2"><b>01</b>Drone–quadruped</button></li>
+                <li><button type="button" data-chapter="20.7"><b>02</b>Mid-air recovery</button></li>
+                <li><button type="button" data-chapter="34.0"><b>03</b>Drone swarm</button></li>
+                <li><button type="button" data-chapter="52.1"><b>04</b>Arm-leg drone</button></li>
+                <li><button type="button" data-chapter="68.6"><b>05</b>Passenger drone</button></li>
+                <li><button type="button" data-chapter="81.2"><b>06</b>Risk-aware teaming</button></li>
+              </ol>
+            </figcaption>
+          </figure>
         </div>
-
-        <figure class="portrait">
-          <div class="portrait-frame">
-            <img
-              src="assets/aashish-sahu.png"
-              alt="Portrait of Dr. Aashish Sahu."
-              width="577"
-              height="668"
-            >
-          </div>
-          <figcaption>
-            Research interests: multi-robot autonomy, aerial manipulation,
-            UAV–UGV cooperation, PX4 / ROS 2, learning-based control.
-          </figcaption>
-        </figure>
       </section>
 
       <section class="proof-strip" aria-label="Research output at a glance">
@@ -253,6 +258,141 @@
           the other to where it is needed, one sees what the other cannot, and
           together they carry, map and manipulate where neither could alone.
         </p>
+      </section>
+
+      <!-- ============ VIDEOS ============ -->
+      <!-- Each card plays its MP4 from assets/videos/ in a full-screen player; nothing downloads until a visitor clicks. -->
+      <section class="block" id="videos" aria-labelledby="videos-title">
+        <div class="section-head wide">
+          <div>
+            <p class="kicker">Experiments on video</p>
+            <h2 id="videos-title">Six systems, built and flown</h2>
+          </div>
+          <p class="section-note">Each video sets out the problem, the idea and the experiment, with results from the paper. Click any one to play it.</p>
+        </div>
+
+        <div class="exp-grid">
+          <article class="exp-card" id="video-dq">
+            <button class="exp-thumb" type="button" data-play="assets/videos/drone-quadruped-deployment.mp4" data-play-title="Drone that delivers a walking robot" aria-label="Play video: Drone that delivers a walking robot (3:27)">
+              <img src="assets/videos/drone-quadruped-deployment-poster.jpg" width="1280" height="720" loading="lazy" decoding="async" alt="">
+              <span class="play-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span>
+              <span class="exp-dur">3:27</span>
+            </button>
+            <div class="exp-body">
+              <p class="exp-venue">Proc. IMechE Part C · 2026</p>
+              <h3>Drone that delivers a walking robot</h3>
+              <p>A hexacopter carries a 12-DOF quadruped on a charpai-inspired suspension, lands, and the robot walks off to place an object.</p>
+              <p class="exp-stats">93% deployment success · 5.6 cm drop precision</p>
+            </div>
+          </article>
+          <article class="exp-card" id="video-dock">
+            <button class="exp-thumb" type="button" data-play="assets/videos/midair-launch-recovery.mp4" data-play-title="Mid-air launch and recovery of a child drone" aria-label="Play video: Mid-air launch and recovery of a child drone (1:51)">
+              <img src="assets/videos/midair-launch-recovery-poster.jpg" width="1280" height="720" loading="lazy" decoding="async" alt="">
+              <span class="play-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span>
+              <span class="exp-dur">1:51</span>
+            </button>
+            <div class="exp-body">
+              <p class="exp-venue">IEEE APSCON 2027</p>
+              <h3>Mid-air launch and recovery of a child drone</h3>
+              <p>A micro-UAV launches from a hovering mothership and lands back on its deck; LiDAR occupancy, RTK and thrust confirm the dock.</p>
+              <p class="exp-stats">9 / 10 outdoor missions · 0.077 m touchdown error (sim)</p>
+            </div>
+          </article>
+          <article class="exp-card" id="video-swarm">
+            <button class="exp-thumb" type="button" data-play="assets/videos/swarm-payload-transport.mp4" data-play-title="Four-quadcopter payload transport" aria-label="Play video: Four-quadcopter payload transport (2:36)">
+              <img src="assets/videos/swarm-payload-transport-poster.jpg" width="1280" height="720" loading="lazy" decoding="async" alt="">
+              <span class="play-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span>
+              <span class="exp-dur">2:36</span>
+            </button>
+            <div class="exp-body">
+              <p class="exp-venue">IEEE ICRM 2025 · DRDO project</p>
+              <h3>Four-quadcopter payload transport</h3>
+              <p>A fully wireless leader–follower swarm with RTK and MQTT carries one shared payload, by day and at night.</p>
+              <p class="exp-stats">±0.35 m altitude error at 60 m · >95% RTK fix</p>
+            </div>
+          </article>
+          <article class="exp-card" id="video-risk">
+            <button class="exp-thumb" type="button" data-play="assets/videos/risk-aware-aerial-ground.mp4" data-play-title="Risk-aware aerial–ground teaming" aria-label="Play video: Risk-aware aerial–ground teaming (2:53)">
+              <img src="assets/videos/risk-aware-aerial-ground-poster.jpg" width="1280" height="720" loading="lazy" decoding="async" alt="">
+              <span class="play-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span>
+              <span class="exp-dur">2:53</span>
+            </button>
+            <div class="exp-body">
+              <p class="exp-venue">IEEE iConnect 2026 · narrated</p>
+              <h3>Risk-aware aerial–ground teaming</h3>
+              <p>The drone scores terrain risk from above and airlifts a wheeled-legged quadruped across gaps it cannot cross (MuJoCo).</p>
+              <p class="exp-stats">>90% success vs 58% for the quadruped alone</p>
+            </div>
+          </article>
+          <article class="exp-card" id="video-arm">
+            <button class="exp-thumb" type="button" data-play="assets/videos/arm-leg-hybrid-drone.mp4" data-play-title="Arm-leg hybrid drone" aria-label="Play video: Arm-leg hybrid drone (1:33)">
+              <img src="assets/videos/arm-leg-hybrid-drone-poster.jpg" width="1280" height="720" loading="lazy" decoding="async" alt="">
+              <span class="play-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span>
+              <span class="exp-dur">1:33</span>
+            </button>
+            <div class="exp-body">
+              <p class="exp-venue">IEEE ROBIO 2024</p>
+              <h3>Arm-leg hybrid drone</h3>
+              <p>Two 2-DOF limbs work as landing legs and as arms: the drone grasps a rod, flies with it and sets it down.</p>
+              <p class="exp-stats">4-DOF hybrid arm-leg manipulator</p>
+            </div>
+          </article>
+          <article class="exp-card" id="video-pax">
+            <button class="exp-thumb" type="button" data-play="assets/videos/passenger-drone-prototype.mp4" data-play-title="1:2 scale passenger drone" aria-label="Play video: 1:2 scale passenger drone (0:51)">
+              <img src="assets/videos/passenger-drone-prototype-poster.jpg" width="1280" height="720" loading="lazy" decoding="async" alt="">
+              <span class="play-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span>
+              <span class="exp-dur">0:51</span>
+            </button>
+            <div class="exp-body">
+              <p class="exp-venue">MeitY-sponsored project</p>
+              <h3>1:2 scale passenger drone</h3>
+              <p>Tethered flight tests of a Made-in-India passenger drone demonstrator, built at IIT Hyderabad.</p>
+              <p class="exp-stats">Made in India · tethered flight tests</p>
+            </div>
+          </article>
+        </div>
+        <p class="media-more"><a class="text-link" href="roboiitech/media.html">More videos and photos on RoboIITech →</a></p>
+      </section>
+
+      <!-- ============ ABOUT ============ -->
+      <section class="block about" id="about" aria-labelledby="about-title">
+        <figure class="portrait">
+          <div class="portrait-frame">
+            <img
+              src="assets/aashish-sahu.png"
+              alt="Portrait of Dr. Aashish Sahu."
+              width="577"
+              height="668"
+              loading="lazy"
+            >
+          </div>
+        </figure>
+        <div class="about-copy">
+          <p class="kicker">About</p>
+          <h2 id="about-title">From mechanism design to field-tested robot teams</h2>
+          <dl class="hero-facts">
+            <div>
+              <dt>Now</dt>
+              <dd>Postdoctoral Researcher, Department of Artificial Intelligence, IIT Hyderabad (from July 2026)</dd>
+            </div>
+            <div>
+              <dt>Ph.D.</dt>
+              <dd>Mechanical Engineering (Robotics), IIT Hyderabad, 2022–2026 · Advisor: Prof. R. Prasanth Kumar</dd>
+            </div>
+            <div>
+              <dt>Funding</dt>
+              <dd>Hands-on work on DRDO and MeitY sponsored projects: a cooperative drone swarm and a passenger drone</dd>
+            </div>
+            <div>
+              <dt>Founder</dt>
+              <dd><a href="roboiitech/">RoboIITech</a>, robotics education and prototyping</dd>
+            </div>
+          </dl>
+          <p class="about-interests">
+            Research interests: multi-robot autonomy, aerial manipulation,
+            UAV–UGV cooperation, PX4 / ROS 2, learning-based control.
+          </p>
+        </div>
       </section>
 
       <!-- ============ RESEARCH ============ -->
@@ -284,6 +424,7 @@
               and multi-robot SLAM for outdoor terrain.
             </p>
             <p class="theme-refs">Related: J. Field Robotics (under review) · Proc. IMechE Part C · iConnect 2026 · iNaCoMM 2025</p>
+            <p class="theme-watch">Watch: <button type="button" class="watch-link" data-play-ref="video-dq">▶ drone–quadruped deployment</button> <button type="button" class="watch-link" data-play-ref="video-risk">▶ risk-aware teaming</button></p>
           </article>
 
           <article class="theme">
@@ -305,6 +446,7 @@
               and two-agent throw-and-catch maneuvers.
             </p>
             <p class="theme-refs">Related: CASE 2026 · ROBIO 2024 · ICRAE 2024 · APSCON 2026</p>
+            <p class="theme-watch">Watch: <button type="button" class="watch-link" data-play-ref="video-arm">▶ arm-leg hybrid drone</button></p>
           </article>
 
           <article class="theme">
@@ -323,6 +465,7 @@
               vision-guided recovery of a micro-UAV on a carrier quadrotor.
             </p>
             <p class="theme-refs">Related: ICRM 2025 · IROS 2026 (under review) · DRDO project</p>
+            <p class="theme-watch">Watch: <button type="button" class="watch-link" data-play-ref="video-swarm">▶ four-drone payload transport</button> <button type="button" class="watch-link" data-play-ref="video-dock">▶ mid-air launch and recovery</button></p>
           </article>
 
           <article class="theme">
@@ -343,59 +486,6 @@
             <p class="theme-refs">Related: INTSCon 2026 · J. Power and Energy (under review) · Patent 202541045613</p>
           </article>
         </div>
-      </section>
-
-      <!-- ============ MEDIA ============ -->
-      <section class="block" id="media" aria-labelledby="feature-video-title">
-        <div class="feature-video">
-        <div class="feature-video-copy">
-          <p class="kicker">From the field</p>
-          <h2 id="feature-video-title">Hybrid drone–quadruped, flown in and deployed</h2>
-          <p>
-            A quadruped robot carried by a multirotor and set down on site for
-            environmental tasks, the system behind the paper in
-            <em>Proc. IMechE Part C: Journal of Mechanical Engineering Science</em>.
-          </p>
-        </div>
-        <div class="feature-video-frame">
-          <video
-            src="assets/videos/hybrid-drone-quadruped.mp4"
-            poster="assets/videos/hybrid-drone-quadruped-poster.jpg"
-            muted
-            loop
-            playsinline
-            preload="metadata"
-            controls
-            data-autoplay-in-view
-            aria-label="Hybrid drone–quadruped system experiment video"
-          ></video>
-        </div>
-        </div>
-
-        <!-- Each card appears automatically once its video file is in assets/videos/ (or a YouTube embed URL is set in data-youtube). -->
-        <div class="video-grid more-videos">
-          <article class="video-card">
-            <div class="video-frame" data-video-src="assets/videos/uav-swarm-payload.mp4" data-video-label="UAV swarm payload transport experiment" data-youtube=""></div>
-            <h3>Four-quadcopter payload transport</h3>
-            <p>Outdoor cooperative transport with PX4, ROS 2, RTK and MQTT.</p>
-          </article>
-          <article class="video-card">
-            <div class="video-frame" data-video-src="assets/videos/passenger-drone.mp4" data-video-label="Passenger drone prototype" data-youtube=""></div>
-            <h3>16-rotor passenger drone</h3>
-            <p>Structure, electronics and control for a 75 kg payload class.</p>
-          </article>
-          <article class="video-card">
-            <div class="video-frame" data-video-src="assets/videos/robotics-prototypes.mp4" data-video-label="Robotics prototypes" data-youtube=""></div>
-            <h3>Robotics and automation prototypes</h3>
-            <p>Arms, prosthetic hands, CNC machines and IoT systems.</p>
-          </article>
-          <article class="video-card">
-            <div class="video-frame" data-video-src="assets/videos/aashish-intro.mp4" data-video-label="Research introduction" data-youtube=""></div>
-            <h3>Research introduction</h3>
-            <p>A short overview of my research on aerial–ground robot teams.</p>
-          </article>
-        </div>
-        <p class="media-more"><a class="text-link" href="roboiitech/media.html">More videos and photos on RoboIITech →</a></p>
       </section>
 
       <!-- ============ NEWS ============ -->
@@ -451,7 +541,7 @@
           </li>
           <li class="pub" data-tags="conference">
             <p class="pub-title">Risk-Aware Cooperative Aerial–Ground System for Adaptive Autonomous Navigation and Transport</p>
-            <p class="pub-authors"><b>A. Sahu</b>, R. P. Kumar</p>
+            <p class="pub-authors"><b>A. Sahu</b>, S. Hari, R. P. Kumar</p>
             <p class="pub-venue">IEEE International Conference iConnect 2026 <span class="badge ok">Accepted</span></p>
           </li>
           <li class="pub" data-tags="conference">
@@ -836,6 +926,16 @@
       <button class="lightbox-close" type="button" aria-label="Close">×</button>
       <img alt="">
       <p class="lightbox-caption"></p>
+    </dialog>
+
+    <dialog class="player" aria-label="Video player">
+      <div class="player-inner">
+        <div class="player-bar">
+          <p class="player-title"></p>
+          <button class="player-close" type="button" aria-label="Close video">×</button>
+        </div>
+        <video controls playsinline preload="none"></video>
+      </div>
     </dialog>
 
     <script src="script.js"></script>

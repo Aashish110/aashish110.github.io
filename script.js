@@ -19,7 +19,7 @@ const trailCanvas = document.querySelector(".flight-canvas");
 const trailCtx = trailCanvas && trailCanvas.getContext("2d");
 
 const droneWaypoints = [
-  { x: 0.82, y: 0.2 },
+  { x: 0.965, y: 0.075 },
   { x: 0.14, y: 0.3 },
   { x: 0.78, y: 0.46 },
   { x: 0.24, y: 0.62 },
@@ -335,5 +335,123 @@ if (lightbox && typeof lightbox.showModal === "function") {
   lightbox.querySelector(".lightbox-close").addEventListener("click", () => lightbox.close());
   lightbox.addEventListener("click", (event) => {
     if (event.target === lightbox) lightbox.close();
+  });
+}
+
+/* ---------- Hero showreel ----------
+   Plays silently on a loop (browsers only autoplay muted video). "Watch with
+   sound" restarts it with audio and controls. Chapter buttons jump to each
+   experiment, and the chapter on screen is highlighted. Visitors who prefer
+   reduced motion get the poster and a play button instead of autoplay. */
+const reel = document.querySelector("[data-reel]");
+if (reel) {
+  const chapterButtons = [...document.querySelectorAll("[data-chapter]")];
+  const soundButtons = document.querySelectorAll("[data-reel-sound]");
+  const reelFrame = reel.closest(".reel-frame");
+
+  const tryPlay = () => reel.play().catch(() => reel.setAttribute("controls", ""));
+
+  if (motionQuery.matches) {
+    reel.setAttribute("controls", "");
+  } else if ("IntersectionObserver" in window) {
+    new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            if (reel.muted || reel.dataset.userStarted) tryPlay();
+          } else if (!reel.paused) {
+            reel.pause();
+          }
+        });
+      },
+      { threshold: 0.25 },
+    ).observe(reel);
+  } else {
+    tryPlay();
+  }
+
+  soundButtons.forEach((button) => {
+    button.addEventListener("click", () => {
+      const firstTime = !reel.dataset.userStarted;
+      reel.dataset.userStarted = "1";
+      reel.muted = false;
+      reel.loop = false;
+      reel.setAttribute("controls", "");
+      if (firstTime) reel.currentTime = 0;
+      reelFrame && reelFrame.classList.add("has-sound");
+      tryPlay();
+      if (button.closest(".hero-links")) {
+        reel.scrollIntoView({ behavior: motionQuery.matches ? "auto" : "smooth", block: "center" });
+      }
+    });
+  });
+
+  chapterButtons.forEach((button) => {
+    button.addEventListener("click", () => {
+      reel.currentTime = parseFloat(button.dataset.chapter);
+      tryPlay();
+    });
+  });
+
+  reel.addEventListener("timeupdate", () => {
+    const t = reel.currentTime;
+    let current = -1;
+    chapterButtons.forEach((button, index) => {
+      if (t >= parseFloat(button.dataset.chapter) - 0.05) current = index;
+    });
+    chapterButtons.forEach((button, index) => {
+      button.classList.toggle("is-current", index === current);
+      if (index === current) button.setAttribute("aria-current", "true");
+      else button.removeAttribute("aria-current");
+    });
+  });
+}
+
+/* ---------- Experiment videos open in a full-screen player ----------
+   The MP4 is only requested when a visitor clicks, so the page stays light. */
+const player = document.querySelector("dialog.player");
+if (player && typeof player.showModal === "function") {
+  const playerVideo = player.querySelector("video");
+  const playerTitle = player.querySelector(".player-title");
+
+  const openPlayer = (src, title, poster) => {
+    if (reel && !reel.paused) reel.pause();
+    playerTitle.textContent = title || "";
+    playerVideo.setAttribute("aria-label", title || "Research video");
+    if (poster) playerVideo.poster = poster;
+    playerVideo.src = src;
+    player.showModal();
+    playerVideo.play().catch(() => {});
+  };
+
+  document.querySelectorAll("[data-play]").forEach((button) => {
+    button.addEventListener("click", () => {
+      const img = button.querySelector("img");
+      openPlayer(button.dataset.play, button.dataset.playTitle, img && img.getAttribute("src"));
+    });
+  });
+
+  document.querySelectorAll("[data-play-ref]").forEach((link) => {
+    link.addEventListener("click", () => {
+      const target = document.getElementById(link.dataset.playRef);
+      const thumb = target && target.querySelector("[data-play]");
+      if (thumb) thumb.click();
+    });
+  });
+
+  const closePlayer = () => player.close();
+  player.querySelector(".player-close").addEventListener("click", closePlayer);
+  player.addEventListener("click", (event) => {
+    if (event.target === player) closePlayer();
+  });
+  player.addEventListener("close", () => {
+    playerVideo.pause();
+    playerVideo.removeAttribute("src");
+    playerVideo.load();
+  });
+} else {
+  // Very old browsers: open the file directly.
+  document.querySelectorAll("[data-play]").forEach((button) => {
+    button.addEventListener("click", () => window.open(button.dataset.play, "_blank"));
   });
 }

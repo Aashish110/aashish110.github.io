@@ -28,11 +28,17 @@ filter buttons above the list and the number in the stats strip.
 both `data-tags` (`granted`, `published`, `filed`) and the badge text. Update
 the counts in the filter buttons and the section note.
 
-**Add a video.** Put the MP4 in `assets/videos/` with one of these names:
-`uav-swarm-payload.mp4`, `passenger-drone.mp4`, `robotics-prototypes.mp4`,
-`aashish-intro.mp4`. Its card appears by itself. For YouTube, paste the embed
-URL (`https://www.youtube.com/embed/VIDEO_ID`) into that card's `data-youtube`.
-Keep MP4s under about 25 MB; GitHub refuses files over 100 MB.
+**Top-of-page showreel.** The hero plays `assets/videos/research-highlights.mp4`
+silently on a loop; "Watch with sound" restarts it with audio. The chapter buttons
+under it use `data-chapter="SECONDS"`; change those numbers if you re-cut the reel.
+
+**Add an experiment video.** Put the MP4 and a 1280×720 poster JPG in
+`assets/videos/`, then copy one `<article class="exp-card">` block in the
+`#videos` section of `index.html` and edit its `data-play`, poster `src`,
+duration, venue, title, text and stats line. Videos open in a pop-up player and
+are only downloaded when a visitor clicks. A research card can open one with
+`<button class="watch-link" data-play-ref="video-ID">`. Keep each MP4 under
+about 30 MB (encode at 1080p, about 2 Mbps); GitHub refuses files over 100 MB.
 
 **New CV.** Replace `assets/cv-aashish-sahu-2026.pdf` (same name keeps every
 link working).
