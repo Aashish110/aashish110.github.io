@@ -70,78 +70,111 @@
       <canvas class="flight-canvas"></canvas>
       <div class="scroll-drone" data-scroll-drone>
         <div class="drone-shadow"></div>
+        <div class="drone-scan"><span></span><span></span></div>
         <div class="drone-yaw">
           <div class="drone-bank">
             <div class="drone-hover">
-              <svg class="drone-svg" viewBox="-60 -60 120 120">
+              <svg class="drone-svg" viewBox="-70 -70 140 140">
                 <defs>
-                  <linearGradient id="dg-body" x1="0" y1="-1" x2="0" y2="1">
-                    <stop offset="0" stop-color="#3a8a77"/>
-                    <stop offset=".55" stop-color="#235f50"/>
-                    <stop offset="1" stop-color="#151713"/>
-                  </linearGradient>
-                  <linearGradient id="dg-arm" x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0" stop-color="#2b302a"/>
-                    <stop offset="1" stop-color="#121411"/>
-                  </linearGradient>
-                  <radialGradient id="dg-motor" cx=".35" cy=".35" r=".8">
-                    <stop offset="0" stop-color="#e9eee9"/>
-                    <stop offset=".45" stop-color="#8b958f"/>
-                    <stop offset="1" stop-color="#262a25"/>
+                  <radialGradient id="dg-aura">
+                    <stop offset="0" stop-color="#5eead4" stop-opacity=".55"/>
+                    <stop offset=".45" stop-color="#22d3ee" stop-opacity=".16"/>
+                    <stop offset="1" stop-color="#22d3ee" stop-opacity="0"/>
                   </radialGradient>
-                  <radialGradient id="dg-disc">
-                    <stop offset="0" stop-color="#ffffff" stop-opacity=".05"/>
-                    <stop offset=".7" stop-color="#9fb6ad" stop-opacity=".22"/>
-                    <stop offset="1" stop-color="#ffffff" stop-opacity=".55"/>
+                  <linearGradient id="dg-shell" x1="0" y1="-1" x2="0" y2="1">
+                    <stop offset="0" stop-color="#4fb39c"/>
+                    <stop offset=".35" stop-color="#1f6b5a"/>
+                    <stop offset="1" stop-color="#0d1513"/>
+                  </linearGradient>
+                  <linearGradient id="dg-glass" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0" stop-color="#e8fffb" stop-opacity=".85"/>
+                    <stop offset=".5" stop-color="#7dd3c7" stop-opacity=".35"/>
+                    <stop offset="1" stop-color="#0d1513" stop-opacity=".1"/>
+                  </linearGradient>
+                  <linearGradient id="dg-carbon" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0" stop-color="#0f1210"/>
+                    <stop offset=".5" stop-color="#3a403b"/>
+                    <stop offset="1" stop-color="#0f1210"/>
+                  </linearGradient>
+                  <radialGradient id="dg-bell" cx=".35" cy=".3" r=".85">
+                    <stop offset="0" stop-color="#ffffff"/>
+                    <stop offset=".4" stop-color="#9aa6a0"/>
+                    <stop offset="1" stop-color="#1c201d"/>
+                  </radialGradient>
+                  <radialGradient id="dg-blur">
+                    <stop offset="0" stop-color="#ffffff" stop-opacity="0"/>
+                    <stop offset=".72" stop-color="#bfeee6" stop-opacity=".18"/>
+                    <stop offset="1" stop-color="#ffffff" stop-opacity=".42"/>
                   </radialGradient>
                   <filter id="dg-glow" x="-200%" y="-200%" width="500%" height="500%">
-                    <feGaussianBlur stdDeviation="2.2" result="b"/>
-                    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+                    <feGaussianBlur stdDeviation="2.4" result="b"/>
+                    <feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
                   </filter>
+                  <filter id="dg-soft" x="-50%" y="-50%" width="200%" height="200%">
+                    <feGaussianBlur stdDeviation="1.1"/>
+                  </filter>
+                  <g id="dg-blade">
+                    <path d="M0 0 C 6 -3.2 15 -3.6 23 -1.6 C 24.5 -1.2 24.5 0.9 23 1.1 C 15 2.2 6 2 0 0 Z" fill="#101311" fill-opacity=".72"/>
+                    <path d="M0 0 C -6 3.2 -15 3.6 -23 1.6 C -24.5 1.2 -24.5 -0.9 -23 -1.1 C -15 -2.2 -6 -2 0 0 Z" fill="#101311" fill-opacity=".72"/>
+                  </g>
                 </defs>
 
-                <!-- arms -->
+                <!-- under-glow -->
+                <circle class="drone-aura" r="58" fill="url(#dg-aura)"/>
+
+                <!-- carbon arms with LED strips -->
                 <g stroke-linecap="round">
-                  <path d="M-32 -32L32 32M32 -32L-32 32" stroke="url(#dg-arm)" stroke-width="7"/>
-                  <path d="M-30 -31L-6 -7M30 -31L6 -7" stroke="#ffffff" stroke-opacity=".18" stroke-width="1.2"/>
+                  <path d="M-36 -36L36 36M36 -36L-36 36" stroke="#0b0e0c" stroke-width="9"/>
+                  <path d="M-36 -36L36 36M36 -36L-36 36" stroke="url(#dg-carbon)" stroke-width="6.4"/>
+                  <path class="arm-led front" d="M-30 -30L-12 -12M30 -30L12 -12" stroke="#5eead4" stroke-width="1.6" filter="url(#dg-glow)"/>
+                  <path class="arm-led rear" d="M-30 30L-12 12M30 30L12 12" stroke="#fb923c" stroke-width="1.6" filter="url(#dg-glow)"/>
                 </g>
 
-                <!-- rotors: disc blur + spinning blades + motor bell -->
-                <g class="rotor-unit" transform="translate(-32 -32)">
-                  <circle r="20" fill="url(#dg-disc)" stroke="#ffffff" stroke-opacity=".6" stroke-width=".8"/>
-                  <g class="blades cw"><rect x="-19" y="-1.9" width="38" height="3.8" rx="1.9" fill="#151713" fill-opacity=".62"/><rect x="-1.9" y="-19" width="3.8" height="38" rx="1.9" fill="#151713" fill-opacity=".18"/></g>
-                  <circle r="6.5" fill="url(#dg-motor)"/><circle r="2.2" fill="#151713"/>
+                <!-- rotors: guard ring, motion-blur disc, two-blade prop, motor bell -->
+                <g class="rotor-unit" transform="translate(-36 -36)">
+                  <circle r="24" fill="url(#dg-blur)"/>
+                  <circle class="guard" r="25.5" fill="none" stroke="#a7f3e4" stroke-opacity=".75" stroke-width="1.2"/>
+                  <g class="blades cw"><use href="#dg-blade"/></g>
+                  <circle r="6.2" fill="url(#dg-bell)" stroke="#0b0e0c" stroke-width=".8"/><circle r="2.3" fill="#5eead4" filter="url(#dg-glow)"/>
                 </g>
-                <g class="rotor-unit" transform="translate(32 -32)">
-                  <circle r="20" fill="url(#dg-disc)" stroke="#ffffff" stroke-opacity=".6" stroke-width=".8"/>
-                  <g class="blades ccw"><rect x="-19" y="-1.9" width="38" height="3.8" rx="1.9" fill="#151713" fill-opacity=".62"/><rect x="-1.9" y="-19" width="3.8" height="38" rx="1.9" fill="#151713" fill-opacity=".18"/></g>
-                  <circle r="6.5" fill="url(#dg-motor)"/><circle r="2.2" fill="#151713"/>
+                <g class="rotor-unit" transform="translate(36 -36)">
+                  <circle r="24" fill="url(#dg-blur)"/>
+                  <circle class="guard" r="25.5" fill="none" stroke="#a7f3e4" stroke-opacity=".75" stroke-width="1.2"/>
+                  <g class="blades ccw"><use href="#dg-blade" transform="scale(-1 1)"/></g>
+                  <circle r="6.2" fill="url(#dg-bell)" stroke="#0b0e0c" stroke-width=".8"/><circle r="2.3" fill="#5eead4" filter="url(#dg-glow)"/>
                 </g>
-                <g class="rotor-unit" transform="translate(-32 32)">
-                  <circle r="20" fill="url(#dg-disc)" stroke="#ffffff" stroke-opacity=".6" stroke-width=".8"/>
-                  <g class="blades ccw"><rect x="-19" y="-1.9" width="38" height="3.8" rx="1.9" fill="#151713" fill-opacity=".62"/><rect x="-1.9" y="-19" width="3.8" height="38" rx="1.9" fill="#151713" fill-opacity=".18"/></g>
-                  <circle r="6.5" fill="url(#dg-motor)"/><circle r="2.2" fill="#151713"/>
+                <g class="rotor-unit" transform="translate(-36 36)">
+                  <circle r="24" fill="url(#dg-blur)"/>
+                  <circle class="guard" r="25.5" fill="none" stroke="#fed7aa" stroke-opacity=".7" stroke-width="1.2"/>
+                  <g class="blades ccw"><use href="#dg-blade" transform="scale(-1 1)"/></g>
+                  <circle r="6.2" fill="url(#dg-bell)" stroke="#0b0e0c" stroke-width=".8"/><circle r="2.3" fill="#fb923c" filter="url(#dg-glow)"/>
                 </g>
-                <g class="rotor-unit" transform="translate(32 32)">
-                  <circle r="20" fill="url(#dg-disc)" stroke="#ffffff" stroke-opacity=".6" stroke-width=".8"/>
-                  <g class="blades cw"><rect x="-19" y="-1.9" width="38" height="3.8" rx="1.9" fill="#151713" fill-opacity=".62"/><rect x="-1.9" y="-19" width="3.8" height="38" rx="1.9" fill="#151713" fill-opacity=".18"/></g>
-                  <circle r="6.5" fill="url(#dg-motor)"/><circle r="2.2" fill="#151713"/>
+                <g class="rotor-unit" transform="translate(36 36)">
+                  <circle r="24" fill="url(#dg-blur)"/>
+                  <circle class="guard" r="25.5" fill="none" stroke="#fed7aa" stroke-opacity=".7" stroke-width="1.2"/>
+                  <g class="blades cw"><use href="#dg-blade"/></g>
+                  <circle r="6.2" fill="url(#dg-bell)" stroke="#0b0e0c" stroke-width=".8"/><circle r="2.3" fill="#fb923c" filter="url(#dg-glow)"/>
                 </g>
 
-                <!-- body: canopy, stripe, highlight -->
-                <path d="M0 -22 C 11 -22 15 -12 15 0 C 15 13 10 21 0 21 C -10 21 -15 13 -15 0 C -15 -12 -11 -22 0 -22 Z" fill="url(#dg-body)" stroke="#ffffff" stroke-opacity=".55" stroke-width="1"/>
-                <path d="M-15 4 C -5 7 5 7 15 4 L 14.4 8 C 5 11 -5 11 -14.4 8 Z" fill="#b45b3d"/>
-                <ellipse cx="-4.5" cy="-11" rx="4" ry="7" fill="#ffffff" opacity=".28" transform="rotate(18 -4.5 -11)"/>
-                <rect x="-5" y="12" width="10" height="4" rx="1.5" fill="#0d0f0c" opacity=".7"/>
+                <!-- body: aerodynamic shell, battery pack, glass canopy -->
+                <rect x="-9" y="-4" width="18" height="26" rx="4" fill="#111513" stroke="#ffffff" stroke-opacity=".25" stroke-width=".8"/>
+                <rect x="-6" y="4" width="12" height="3" rx="1" fill="#5eead4" opacity=".75"/>
+                <rect x="-6" y="9" width="12" height="3" rx="1" fill="#5eead4" opacity=".55"/>
+                <rect x="-6" y="14" width="12" height="3" rx="1" fill="#5eead4" opacity=".3"/>
+                <path d="M0 -26 C 12 -26 17 -15 17 -3 C 17 9 11 15 0 15 C -11 15 -17 9 -17 -3 C -17 -15 -12 -26 0 -26 Z" fill="url(#dg-shell)" stroke="#d1fae5" stroke-opacity=".55" stroke-width="1"/>
+                <path d="M0 -21 C 7 -21 10.5 -14 10.5 -7 C 10.5 -1 6 2 0 2 C -6 2 -10.5 -1 -10.5 -7 C -10.5 -14 -7 -21 0 -21 Z" fill="url(#dg-glass)"/>
+                <path d="M-6.5 -17 C -4 -20 2 -20.5 4 -19" stroke="#ffffff" stroke-opacity=".9" stroke-width="1.4" fill="none" stroke-linecap="round" filter="url(#dg-soft)"/>
+                <circle class="status-ring" cx="0" cy="7" r="4.2" fill="none" stroke="#5eead4" stroke-width="1.4" filter="url(#dg-glow)"/>
+                <circle cx="0" cy="7" r="1.6" fill="#ecfeff"/>
 
                 <!-- camera gimbal at the nose -->
-                <circle cx="0" cy="-24" r="5.6" fill="#151713" stroke="#ffffff" stroke-opacity=".7" stroke-width="1"/>
-                <circle cx="0" cy="-24" r="2.8" fill="#26453d"/>
-                <circle cx="-1" cy="-25.2" r="1" fill="#ffffff"/>
+                <rect x="-6" y="-33" width="12" height="8" rx="3" fill="#0b0e0c" stroke="#ffffff" stroke-opacity=".5" stroke-width=".8"/>
+                <circle cx="0" cy="-29" r="3.2" fill="#0e3b46" stroke="#67e8f9" stroke-width=".9"/>
+                <circle cx="-1" cy="-30" r="1" fill="#ffffff"/>
 
                 <!-- navigation lights -->
-                <circle class="nav-led" cx="-22" cy="-22" r="2.4" fill="#ff4d3d" filter="url(#dg-glow)"/>
-                <circle class="nav-led" cx="22" cy="-22" r="2.4" fill="#3dff8a" filter="url(#dg-glow)"/>
+                <circle class="nav-led" cx="-25" cy="-25" r="2.3" fill="#ff4d3d" filter="url(#dg-glow)"/>
+                <circle class="nav-led" cx="25" cy="-25" r="2.3" fill="#3dff8a" filter="url(#dg-glow)"/>
                 <circle class="strobe" cx="0" cy="23" r="2.6" fill="#ffffff" filter="url(#dg-glow)"/>
               </svg>
             </div>

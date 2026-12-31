@@ -50,12 +50,42 @@ function flightTarget() {
   const b = droneWaypoints[i + 1];
   // A gentle S-weave on top of the waypoint path.
   const weave = Math.sin(progress * Math.PI * 10) * 0.025;
+  let x = (a.x + (b.x - a.x) * t + weave) * flight.width;
+  let y = (a.y + (b.y - a.y) * t) * flight.height;
+  // Idle life: a slow figure-eight drift so the drone never sits frozen.
+  const clock = performance.now() / 1000;
+  const small = flight.width < 680;
+  const drift = small ? 10 : 22;
+  x += Math.sin(clock * 0.55) * drift;
+  y += Math.sin(clock * 1.1) * drift * 0.45;
+  // Curious about the cursor: lean toward it when it comes near.
+  if (pointer.active) {
+    const dx = pointer.x - x;
+    const dy = pointer.y - y;
+    const dist = Math.hypot(dx, dy);
+    const reach = 340;
+    if (dist < reach && dist > 1) {
+      const pull = (1 - dist / reach) * 70;
+      x += (dx / dist) * pull;
+      y += (dy / dist) * pull;
+    }
+  }
   return {
-    x: (a.x + (b.x - a.x) * t + weave) * flight.width,
-    y: (a.y + (b.y - a.y) * t) * flight.height,
+    x,
+    y,
     altitude: 0.5 + 0.5 * Math.sin(progress * Math.PI * 3), // 0 low, 1 high
   };
 }
+
+const pointer = { x: 0, y: 0, active: false };
+window.addEventListener("pointermove", (event) => {
+  if (event.pointerType === "touch") return;
+  pointer.x = event.clientX;
+  pointer.y = event.clientY;
+  pointer.active = true;
+  wakeFlight();
+}, { passive: true });
+document.addEventListener("pointerleave", () => { pointer.active = false; });
 
 function sizeFlightCanvas() {
   flight.width = window.innerWidth;
@@ -74,24 +104,33 @@ function drawTrail() {
   const n = points.length;
   if (n < 2) return;
   trailCtx.lineCap = "round";
-  for (let i = 1; i < n; i += 1) {
-    const f = i / (n - 1); // 0 = oldest, 1 = newest
-    const r = Math.round(35 + (159 - 35) * f);
-    const g = Math.round(95 + (79 - 95) * f);
-    const bl = Math.round(80 + (53 - 80) * f);
-    trailCtx.strokeStyle = `rgba(${r}, ${g}, ${bl}, ${(f ** 1.6 * 0.55).toFixed(3)})`;
-    trailCtx.lineWidth = 0.6 + f * 2.8;
-    trailCtx.beginPath();
-    trailCtx.moveTo(points[i - 1].x, points[i - 1].y);
-    trailCtx.lineTo(points[i].x, points[i].y);
-    trailCtx.stroke();
+  trailCtx.lineJoin = "round";
+  // Soft outer glow, then a bright core: a light-trail ribbon (teal to cyan).
+  for (const pass of [{ w: 7, a: 0.16, blur: 14 }, { w: 2.2, a: 0.75, blur: 6 }]) {
+    trailCtx.shadowColor = "rgba(34, 211, 238, 0.8)";
+    trailCtx.shadowBlur = pass.blur;
+    for (let i = 1; i < n; i += 1) {
+      const f = i / (n - 1); // 0 = oldest, 1 = newest
+      const r = Math.round(35 + (34 - 35) * f);
+      const g = Math.round(150 + (211 - 150) * f);
+      const bl = Math.round(130 + (238 - 130) * f);
+      trailCtx.strokeStyle = `rgba(${r}, ${g}, ${bl}, ${(f ** 1.4 * pass.a).toFixed(3)})`;
+      trailCtx.lineWidth = pass.w * (0.25 + 0.75 * f);
+      trailCtx.beginPath();
+      trailCtx.moveTo(points[i - 1].x, points[i - 1].y);
+      trailCtx.lineTo(points[i].x, points[i].y);
+      trailCtx.stroke();
+    }
   }
-  // Small glowing dots every few points for a "telemetry" feel.
-  for (let i = n - 1; i >= 0; i -= 6) {
+  trailCtx.shadowBlur = 0;
+  // Sparkles drifting off the trail.
+  for (let i = n - 1; i >= 0; i -= 5) {
     const f = i / (n - 1);
-    trailCtx.fillStyle = `rgba(159, 79, 53, ${(f * 0.5).toFixed(3)})`;
+    const p = points[i];
+    const jitter = Math.sin(i * 12.9898) * 6 * (1 - f);
+    trailCtx.fillStyle = i % 10 === 0 ? `rgba(251, 146, 60, ${(f * 0.7).toFixed(3)})` : `rgba(236, 254, 255, ${(f * 0.8).toFixed(3)})`;
     trailCtx.beginPath();
-    trailCtx.arc(points[i].x, points[i].y, 1.2 + f * 1.4, 0, Math.PI * 2);
+    trailCtx.arc(p.x + jitter, p.y - jitter, 0.8 + f * 1.6, 0, Math.PI * 2);
     trailCtx.fill();
   }
 }
@@ -131,16 +170,16 @@ function flightStep(now) {
   droneShadow.style.opacity = (0.95 - target.altitude * 0.45).toFixed(2);
 
   // Contrail: grow while moving, shrink away when hovering.
-  if (speed > 12) {
+  if (speed > 40) {
     flight.trail.push({ x: flight.x, y: flight.y });
-    if (flight.trail.length > 70) flight.trail.shift();
+    if (flight.trail.length > 90) flight.trail.shift();
   } else if (flight.trail.length) {
     flight.trail.splice(0, 2);
   }
   drawTrail();
 
-  const settled = speed < 2 && Math.abs(target.x - flight.x) < 0.5 && Math.abs(target.y - flight.y) < 0.5;
-  if (settled && !flight.trail.length) {
+  // Keep flying (idle drift) while the tab is visible; stop when hidden.
+  if (document.hidden) {
     flight.running = false;
     flight.last = 0;
     return;
@@ -170,6 +209,7 @@ function startFlight() {
 if (drone) {
   startFlight();
   window.addEventListener("scroll", wakeFlight, { passive: true });
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) wakeFlight(); });
   window.addEventListener("resize", () => {
     sizeFlightCanvas();
     wakeFlight();
@@ -339,63 +379,68 @@ if (lightbox && typeof lightbox.showModal === "function") {
 }
 
 /* ---------- Hero showreel ----------
-   The reel tries to start with sound. Browsers only allow that for visitors
-   who have already interacted with the site, so if sound is refused it starts
-   silently and the sound switches on at the visitor's first click, tap or key
-   press anywhere on the page. Chapter buttons jump to each experiment, and the
-   chapter on screen is highlighted. */
+   The reel starts as soon as the page opens and keeps playing (looping) until
+   the visitor pauses it; it does not pause when scrolled out of view. It tries
+   to start with sound. Browsers only allow sound for visitors who have already
+   interacted with the site, so if sound is refused it plays silently and the
+   sound switches on at the visitor's first click, tap or key press anywhere.
+   That first click never pauses the video, even if it lands on the video. */
 const reel = document.querySelector("[data-reel]");
+let reelWasPlaying = false;
 if (reel) {
   const chapterButtons = [...document.querySelectorAll("[data-chapter]")];
   const unmuteEvents = ["pointerdown", "keydown", "touchstart"];
   let wantsSound = true;
+  let guardUntil = 0;
+
+  const keepPlaying = () => reel.play().catch(() => {});
 
   const unmuteOnInteraction = () => {
     unmuteEvents.forEach((type) => document.removeEventListener(type, unmuteOnInteraction, true));
     if (!wantsSound) return;
+    // The click that turns sound on must not also toggle the video to paused.
+    guardUntil = performance.now() + 700;
     reel.muted = false;
-    reel.play().catch(() => {});
+    keepPlaying();
   };
+
+  reel.addEventListener("pause", () => {
+    if (performance.now() < guardUntil) keepPlaying();
+  });
 
   const start = () => {
     reel.muted = false;
     reel.play().catch(() => {
-      // Sound was blocked: play silently, then unmute on the first interaction.
+      // Sound was blocked by the browser: play silently, unmute on first interaction.
       reel.muted = true;
-      reel.play().catch(() => {});
+      keepPlaying();
       unmuteEvents.forEach((type) => document.addEventListener(type, unmuteOnInteraction, { capture: true, passive: true }));
     });
   };
 
   // If the visitor mutes it themselves, respect that.
   reel.addEventListener("volumechange", () => {
-    if (reel.muted && document.userActivation && document.userActivation.hasBeenActive) wantsSound = false;
+    if (reel.muted && performance.now() > guardUntil && document.userActivation && document.userActivation.hasBeenActive) {
+      wantsSound = false;
+    }
   });
 
-  start();
-
-  // Pause while the reel is scrolled out of view, resume when it comes back.
-  if ("IntersectionObserver" in window) {
-    let seen = false;
-    new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            if (seen && reel.paused && !reel.ended) reel.play().catch(() => {});
-            seen = true;
-          } else if (!reel.paused) {
-            reel.pause();
-          }
-        });
-      },
-      { threshold: 0.25 },
-    ).observe(reel);
-  }
+  if (reel.readyState >= 2) start();
+  else reel.addEventListener("loadeddata", start, { once: true });
+  // Some browsers fire autoplay before scripts run; make sure it is going.
+  window.addEventListener("load", () => { if (reel.paused && !reel.dataset.userPaused) keepPlaying(); });
+  reel.addEventListener("pause", () => {
+    if (performance.now() >= guardUntil && document.userActivation && document.userActivation.hasBeenActive) {
+      reel.dataset.userPaused = "1";
+    }
+  });
+  reel.addEventListener("play", () => { delete reel.dataset.userPaused; });
 
   chapterButtons.forEach((button) => {
     button.addEventListener("click", () => {
+      guardUntil = performance.now() + 700;
       reel.currentTime = parseFloat(button.dataset.chapter);
-      reel.play().catch(() => {});
+      keepPlaying();
     });
   });
 
@@ -421,7 +466,8 @@ if (player && typeof player.showModal === "function") {
   const playerTitle = player.querySelector(".player-title");
 
   const openPlayer = (src, title, poster) => {
-    if (reel && !reel.paused) reel.pause();
+    reelWasPlaying = !!(reel && !reel.paused);
+    if (reelWasPlaying) reel.pause();
     playerTitle.textContent = title || "";
     playerVideo.setAttribute("aria-label", title || "Research video");
     if (poster) playerVideo.poster = poster;
@@ -454,6 +500,8 @@ if (player && typeof player.showModal === "function") {
     playerVideo.pause();
     playerVideo.removeAttribute("src");
     playerVideo.load();
+    // Resume the showreel where it left off.
+    if (reel && reelWasPlaying) reel.play().catch(() => {});
   });
 } else {
   // Very old browsers: open the file directly.
