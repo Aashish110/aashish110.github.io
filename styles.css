@@ -2134,3 +2134,9 @@ h4 {
   font-size: 0.93rem;
   padding: 0.62rem 0.9rem;
 }
+
+.pub-venue a {
+  color: var(--leaf);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+}
