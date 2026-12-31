@@ -29,7 +29,9 @@ both `data-tags` (`granted`, `published`, `filed`) and the badge text. Update
 the counts in the filter buttons and the section note.
 
 **Top-of-page showreel.** The hero plays `assets/videos/research-highlights.mp4`
-silently on a loop; "Watch with sound" restarts it with audio. The chapter buttons
+on a loop and tries to start with sound. Browsers block sound until a visitor
+has interacted with the site, so in that case it starts silently and the sound
+switches on at the first click, tap or key press. The chapter buttons
 under it use `data-chapter="SECONDS"`; change those numbers if you re-cut the reel.
 
 **Add an experiment video.** Put the MP4 and a 1280×720 poster JPG in

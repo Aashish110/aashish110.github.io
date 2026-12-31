@@ -339,26 +339,50 @@ if (lightbox && typeof lightbox.showModal === "function") {
 }
 
 /* ---------- Hero showreel ----------
-   Plays silently on a loop (browsers only autoplay muted video). "Watch with
-   sound" restarts it with audio and controls. Chapter buttons jump to each
-   experiment, and the chapter on screen is highlighted. Visitors who prefer
-   reduced motion get the poster and a play button instead of autoplay. */
+   The reel tries to start with sound. Browsers only allow that for visitors
+   who have already interacted with the site, so if sound is refused it starts
+   silently and the sound switches on at the visitor's first click, tap or key
+   press anywhere on the page. Chapter buttons jump to each experiment, and the
+   chapter on screen is highlighted. */
 const reel = document.querySelector("[data-reel]");
 if (reel) {
   const chapterButtons = [...document.querySelectorAll("[data-chapter]")];
-  const soundButtons = document.querySelectorAll("[data-reel-sound]");
-  const reelFrame = reel.closest(".reel-frame");
+  const unmuteEvents = ["pointerdown", "keydown", "touchstart"];
+  let wantsSound = true;
 
-  const tryPlay = () => reel.play().catch(() => reel.setAttribute("controls", ""));
+  const unmuteOnInteraction = () => {
+    unmuteEvents.forEach((type) => document.removeEventListener(type, unmuteOnInteraction, true));
+    if (!wantsSound) return;
+    reel.muted = false;
+    reel.play().catch(() => {});
+  };
 
-  if (motionQuery.matches) {
-    reel.setAttribute("controls", "");
-  } else if ("IntersectionObserver" in window) {
+  const start = () => {
+    reel.muted = false;
+    reel.play().catch(() => {
+      // Sound was blocked: play silently, then unmute on the first interaction.
+      reel.muted = true;
+      reel.play().catch(() => {});
+      unmuteEvents.forEach((type) => document.addEventListener(type, unmuteOnInteraction, { capture: true, passive: true }));
+    });
+  };
+
+  // If the visitor mutes it themselves, respect that.
+  reel.addEventListener("volumechange", () => {
+    if (reel.muted && document.userActivation && document.userActivation.hasBeenActive) wantsSound = false;
+  });
+
+  start();
+
+  // Pause while the reel is scrolled out of view, resume when it comes back.
+  if ("IntersectionObserver" in window) {
+    let seen = false;
     new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
           if (entry.isIntersecting) {
-            if (reel.muted || reel.dataset.userStarted) tryPlay();
+            if (seen && reel.paused && !reel.ended) reel.play().catch(() => {});
+            seen = true;
           } else if (!reel.paused) {
             reel.pause();
           }
@@ -366,30 +390,12 @@ if (reel) {
       },
       { threshold: 0.25 },
     ).observe(reel);
-  } else {
-    tryPlay();
   }
-
-  soundButtons.forEach((button) => {
-    button.addEventListener("click", () => {
-      const firstTime = !reel.dataset.userStarted;
-      reel.dataset.userStarted = "1";
-      reel.muted = false;
-      reel.loop = false;
-      reel.setAttribute("controls", "");
-      if (firstTime) reel.currentTime = 0;
-      reelFrame && reelFrame.classList.add("has-sound");
-      tryPlay();
-      if (button.closest(".hero-links")) {
-        reel.scrollIntoView({ behavior: motionQuery.matches ? "auto" : "smooth", block: "center" });
-      }
-    });
-  });
 
   chapterButtons.forEach((button) => {
     button.addEventListener("click", () => {
       reel.currentTime = parseFloat(button.dataset.chapter);
-      tryPlay();
+      reel.play().catch(() => {});
     });
   });
 
