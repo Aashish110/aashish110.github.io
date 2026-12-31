@@ -148,7 +148,7 @@ h4 {
 }
 
 .scroll-drone {
-  --drone-size: 150px;
+  --drone-size: 98px;
   height: var(--drone-size);
   left: 0;
   margin: calc(var(--drone-size) / -2) 0 0 calc(var(--drone-size) / -2);
@@ -627,7 +627,9 @@ h4 {
 /* ---------------- Statement band ---------------- */
 
 .statement {
-  background: var(--ink);
+  background:
+    radial-gradient(800px 300px at 85% 0%, rgba(94, 234, 212, 0.14), transparent 70%),
+    linear-gradient(135deg, #2f4741 0%, #22332f 100%);
   color: var(--soft);
   padding: clamp(3rem, 7vw, 5rem) 1.25rem;
 }
@@ -1478,7 +1480,7 @@ h4 {
   }
 
   .scroll-drone {
-    --drone-size: 100px;
+    --drone-size: 66px;
     opacity: 0.88;
   }
 
@@ -1519,7 +1521,7 @@ h4 {
   }
 
   .scroll-drone {
-    --drone-size: 92px;
+    --drone-size: 60px;
     left: auto;
     margin: 0;
     opacity: 0.8;
@@ -1667,9 +1669,9 @@ h4 {
 
 .hero {
   background:
-    radial-gradient(900px 520px at 78% 30%, color-mix(in srgb, var(--leaf) 38%, transparent), transparent 70%),
-    radial-gradient(700px 420px at 8% 90%, color-mix(in srgb, var(--clay) 22%, transparent), transparent 70%),
-    #10120f;
+    radial-gradient(900px 560px at 78% 28%, rgba(94, 234, 212, 0.2), transparent 70%),
+    radial-gradient(700px 420px at 6% 95%, rgba(180, 91, 61, 0.2), transparent 70%),
+    linear-gradient(160deg, #34504a 0%, #263a35 55%, #1f2f2b 100%);
   color: #f4f6f1;
   display: block;
   grid-template-columns: none;
@@ -1698,7 +1700,7 @@ h4 {
 }
 
 .hero .intro {
-  color: #c9d0c6;
+  color: #dde4dc;
   font-size: clamp(1.08rem, 1.6vw, 1.3rem);
   max-width: 34ch;
 }
@@ -1737,7 +1739,7 @@ h4 {
 }
 
 .hero .id-links a {
-  color: #aeb6ab;
+  color: #c6d0c8;
 }
 
 .hero .id-links a:hover {
@@ -1832,7 +1834,7 @@ h4 {
 }
 
 .reel-chapters-label {
-  color: #8f978c;
+  color: #b3c0b8;
   flex: none;
   max-width: 8.5rem;
   line-height: 1.3;
